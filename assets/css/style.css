@@ -990,7 +990,7 @@ body.glass .btn {
   --my: 0px;
   border: 0; /* digantikan cincin Fresnel 3D di ::after */
   border-radius: 999px;
-  backdrop-filter: url(#ios-liquid-glass) blur(10px) saturate(210%) brightness(1.07);
+  backdrop-filter: blur(15px) saturate(205%) brightness(1.07);
   -webkit-backdrop-filter: blur(15px) saturate(200%) brightness(1.07);
   position: relative;
   overflow: hidden;
@@ -1039,35 +1039,35 @@ body.glass .btn::after {
   pointer-events: none;
 }
 
-/* Varian tombol kaca di atas foto Hero (100% bening kristal tembus pemandangan!) */
+/* Varian tombol kaca di atas foto Hero: Primary memiliki bias Amber-Bronze hangat yang kontras & jelas! */
 body.glass .hero .btn-primary {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, .30) 0%,
-    color-mix(in srgb, var(--bronze) 40%, rgba(255, 255, 255, .14)) 52%,
-    rgba(255, 255, 255, .22) 100%
+    color-mix(in srgb, var(--bronze) 64%, rgba(255, 255, 255, .36)) 0%,
+    color-mix(in srgb, var(--bronze) 76%, rgba(18, 12, 8, .22)) 54%,
+    color-mix(in srgb, var(--bronze) 66%, rgba(255, 255, 255, .26)) 100%
   );
-  color: #fff;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .28);
+  color: var(--on-accent);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .34);
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, .85),
+    inset 0 2px 3px rgba(255, 255, 255, .9),
     inset 0 -4px 10px rgba(255, 255, 255, .28),
-    0 14px 32px -8px rgba(0, 0, 0, .38),
-    0 2px 8px rgba(0, 0, 0, .18);
+    0 14px 32px -6px rgba(24, 15, 10, .48),
+    0 2px 8px rgba(0, 0, 0, .2);
 }
 body.glass .btn-ghost-light {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, .24) 0%,
-    rgba(255, 255, 255, .07) 52%,
-    rgba(255, 255, 255, .18) 100%
+    rgba(24, 18, 14, .28) 0%,
+    rgba(255, 255, 255, .14) 52%,
+    rgba(24, 18, 14, .24) 100%
   );
   color: #fff;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .28);
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .42);
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, .82),
-    inset 0 -4px 10px rgba(255, 255, 255, .24),
-    0 14px 32px -8px rgba(0, 0, 0, .36);
+    inset 0 2px 3px rgba(255, 255, 255, .84),
+    inset 0 -4px 10px rgba(255, 255, 255, .22),
+    0 14px 32px -8px rgba(0, 0, 0, .42);
 }
 
 /* Varian tombol kaca di atas latar terang (Katalog, Form, Modal, Header) */
@@ -1186,7 +1186,7 @@ body.glass .site-header::before {
     color-mix(in srgb, var(--bg) 62%, rgba(255,255,255,.55)) 0%,
     color-mix(in srgb, var(--bg) 42%, rgba(255,255,255,.28)) 100%
   );
-  backdrop-filter: url(#ios-liquid-glass) blur(14px) saturate(200%) brightness(1.05);
+  backdrop-filter: blur(18px) saturate(200%) brightness(1.05);
   -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(1.05);
   box-shadow:
     inset 0 2px 3px rgba(255, 255, 255, .95),
@@ -1318,7 +1318,7 @@ body.glass .hero-facts li {
 /* Gelembung Kaca Hijau WhatsApp Mengambang */
 body.glass .wa-float {
   background: radial-gradient(circle at 30% 20%, rgba(105, 245, 160, .86) 0%, rgba(30, 198, 92, .76) 54%, rgba(17, 150, 68, .85) 100%);
-  backdrop-filter: url(#ios-liquid-glass) blur(10px) saturate(200%);
+  backdrop-filter: blur(14px) saturate(200%);
   -webkit-backdrop-filter: blur(14px) saturate(200%);
   border: 1.5px solid rgba(255, 255, 255, .9);
   box-shadow:
@@ -1336,7 +1336,7 @@ body.glass .wa-float:active { transform: scale(1.12); filter: brightness(1.2); t
 body.glass .modal-close,
 body.glass .gallery-nav {
   background: linear-gradient(145deg, rgba(255,255,255,.46), rgba(255,255,255,.18));
-  backdrop-filter: url(#ios-liquid-glass) blur(10px) saturate(200%);
+  backdrop-filter: blur(14px) saturate(200%);
   -webkit-backdrop-filter: blur(14px) saturate(200%);
   border: 1.5px solid rgba(255, 255, 255, .82);
   color: #fff;
@@ -1682,4 +1682,920 @@ body.glass .site-header:not(.scrolled) .logo-sub {
   body.glass .site-header:not(.scrolled) .nav-toggle span {
     background: #fff;
   }
+}
+
+/* =========================================================================
+   COMPREHENSIVE UX UPGRADE (STATIC MODE & LIQUID GLASS MODE)
+   - Tactile Boutique Resort UX untuk mode Static (Solid)
+   - Filter bar kapasitas tamu, Mini-carousel kartu, Preview fasilitas
+   - Smart Booking Form (Stepper tamu, Date presets, Stay summary, Advisor)
+   - Sticky Mobile Action Dock, Desktop WA Pill, Fullscreen Lightbox, Toast
+   ========================================================================= */
+
+/* ---- A. Tactile Boutique Resort UX untuk Mode STATIC (body:not(.glass)) ---- */
+body:not(.glass) .btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform .22s cubic-bezier(.22, .61, .36, 1),
+    background-color .22s var(--ease),
+    border-color .22s var(--ease),
+    box-shadow .25s var(--ease),
+    color .22s var(--ease);
+}
+body:not(.glass) .btn-primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bronze) 90%, #fff) 0%, var(--bronze) 100%);
+  border-color: color-mix(in srgb, var(--bronze) 82%, #000);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    0 6px 18px -6px color-mix(in srgb, var(--bronze) 62%, transparent),
+    0 2px 4px rgba(28, 20, 16, .08);
+}
+body:not(.glass) .btn-primary:hover {
+  background: linear-gradient(180deg, var(--bronze) 0%, var(--bronze-dark) 100%);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .32),
+    0 12px 24px -8px color-mix(in srgb, var(--bronze) 75%, transparent),
+    0 4px 8px rgba(28, 20, 16, .12);
+}
+body:not(.glass) .btn-outline {
+  background: color-mix(in srgb, var(--bg) 72%, #fff);
+  border-color: color-mix(in srgb, var(--bronze) 55%, var(--line));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 2px 6px rgba(28, 20, 16, .05);
+}
+body:not(.glass) .btn-outline:hover {
+  background: var(--bronze);
+  border-color: var(--bronze);
+  color: var(--on-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--bronze) 65%, transparent);
+}
+body:not(.glass) .btn-ghost-light {
+  background: rgba(20, 14, 11, .34);
+  border-color: rgba(255, 255, 255, .82);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .24);
+}
+body:not(.glass) .btn-ghost-light:hover {
+  background: #fff;
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+body:not(.glass) .btn:active {
+  transform: translateY(1px) scale(0.98);
+  transition-duration: .08s;
+}
+body:not(.glass) .villa-card {
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 18px -8px rgba(44, 34, 30, .12);
+}
+@media (min-width: 768px) {
+  body:not(.glass) .main-nav a:not(.btn) {
+    padding: 7px 13px;
+    border-radius: 999px;
+    transition: background-color .22s, color .22s;
+  }
+  body:not(.glass) .main-nav a:not(.btn)::after { display: none; }
+  body:not(.glass) .main-nav a:not(.btn):hover {
+    background: color-mix(in srgb, var(--bronze) 10%, transparent);
+    color: var(--bronze);
+  }
+  body:not(.glass) .main-nav a.is-active:not(.btn) {
+    background: var(--bronze-tint);
+    color: var(--bronze-dark);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bronze) 24%, transparent);
+  }
+}
+
+/* ---- B. Catalog Filter Bar ---- */
+.catalog-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: -14px auto 32px;
+}
+.filter-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--sand);
+  border: 1px solid var(--line);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filter-pills::-webkit-scrollbar { display: none; }
+.filter-pill {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: .86rem;
+  white-space: nowrap;
+  transition: background .24s var(--ease), color .2s, transform .25s var(--spring), box-shadow .24s;
+}
+.filter-pill:hover { color: var(--ink); }
+.filter-pill.active {
+  background: var(--bronze);
+  color: var(--on-accent);
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--bronze) 65%, transparent);
+}
+.filter-pill:active { transform: scale(.96); }
+.filter-status {
+  margin: 0;
+  font-size: .82rem;
+  color: var(--ink-mute);
+}
+body.glass .filter-pills {
+  background: color-mix(in srgb, var(--sand) 65%, rgba(255,255,255,.45));
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border-color: rgba(255, 255, 255, .85);
+  box-shadow: inset 0 1.5px 2px #fff, 0 8px 20px -12px rgba(28, 20, 16, .2);
+}
+body.glass .filter-pill.active {
+  box-shadow: inset 0 1.5px 2px rgba(255,255,255,.75), 0 6px 14px -4px color-mix(in srgb, var(--bronze) 70%, transparent);
+}
+
+/* ---- C. Interactive Villa Card Mini-Carousel & Facility Chips ---- */
+.card-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.card-track::-webkit-scrollbar { display: none; }
+.card-track img {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scroll-snap-align: center;
+}
+.card-top-badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+.photo-count-pill,
+.card-icon-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(24, 18, 14, .58);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, .36);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: .75rem;
+  font-weight: 600;
+}
+.card-icon-pill {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  justify-content: center;
+  transition: transform .3s var(--spring), background .2s;
+}
+.card-icon-pill:hover { background: var(--bronze); transform: scale(1.08); }
+.card-slide-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .65);
+  background: rgba(28, 20, 16, .48);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity .22s, transform .3s var(--spring), background .2s;
+}
+.card-slide-nav.prev { left: 10px; }
+.card-slide-nav.next { right: 10px; }
+.villa-media:hover .card-slide-nav,
+.card-slide-nav:focus-visible { opacity: 1; }
+@media (hover: none) {
+  .card-slide-nav { opacity: .9; }
+}
+.card-slide-nav:hover { background: rgba(28, 20, 16, .78); transform: translateY(-50%) scale(1.1); }
+.card-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(20, 14, 11, .42);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.card-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .52);
+  transition: width .25s var(--ease), background .25s;
+}
+.card-dots span.active { width: 16px; background: #fff; }
+
+.card-fac-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -4px 0 14px;
+}
+.fac-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 78%, #fff);
+  border: 1px solid var(--line);
+  font-size: .78rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.fac-chip .ico { color: var(--bronze); width: 1.05em; height: 1.05em; }
+.fac-chip-more {
+  background: var(--bronze-tint);
+  color: var(--bronze-dark);
+  border-color: color-mix(in srgb, var(--bronze) 28%, var(--line));
+  font-weight: 600;
+  transition: background .2s, color .2s;
+}
+.fac-chip-more:hover { background: var(--bronze); color: var(--on-accent); }
+
+/* ---- D. Smart Booking Form Controls ---- */
+.form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.form-head .form-title { margin: 0; }
+.form-step-badge {
+  font-size: .73rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bronze-tint);
+  color: var(--bronze-dark);
+  border: 1px solid color-mix(in srgb, var(--bronze) 25%, var(--line));
+}
+.field-hint {
+  margin: 7px 0 0;
+  font-size: .82rem;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.field-hint .ico { color: var(--bronze); }
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.label-row label { margin: 0; }
+.sub-label {
+  font-size: .76rem !important;
+  color: var(--ink-mute) !important;
+  font-weight: 600 !important;
+  margin-bottom: 4px !important;
+}
+.date-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+.preset-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--sand);
+  color: var(--ink-soft);
+  font-size: .76rem;
+  font-weight: 600;
+  transition: .18s;
+}
+.preset-chip:hover,
+.preset-chip.active {
+  background: var(--bronze);
+  border-color: var(--bronze);
+  color: var(--on-accent);
+}
+
+.stay-summary {
+  margin-top: 4px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--bronze-tint);
+  border: 1px solid color-mix(in srgb, var(--bronze) 26%, var(--line));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: .85rem;
+  color: var(--ink);
+}
+.stay-summary > span:first-child { display: inline-flex; align-items: center; gap: 7px; }
+.stay-summary .ico { color: var(--bronze); }
+.stay-rate-tag {
+  font-size: .74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--bronze-dark);
+  border: 1px solid color-mix(in srgb, var(--bronze) 24%, var(--line));
+}
+
+.stepper-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--sand);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  min-height: 50px;
+}
+.section:not(.section-alt) .stepper-wrap { background: var(--bg); }
+.stepper-wrap:focus-within {
+  border-color: var(--bronze);
+  box-shadow: 0 0 0 4px rgba(122, 86, 56, .14);
+}
+.stepper-btn {
+  width: 50px;
+  height: 50px;
+  border: 0;
+  background: transparent;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--bronze-dark);
+  display: grid;
+  place-items: center;
+  transition: background .18s, transform .15s;
+}
+.stepper-btn:hover { background: color-mix(in srgb, var(--bronze) 12%, transparent); }
+.stepper-btn:active { transform: scale(.9); }
+.stepper-wrap input[type="number"] {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  min-height: 46px;
+  padding: 6px 4px;
+  -moz-appearance: textfield;
+}
+.stepper-wrap input[type="number"]::-webkit-outer-spin-button,
+.stepper-wrap input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.stepper-unit {
+  font-size: .85rem;
+  color: var(--ink-mute);
+  padding-right: 10px;
+  font-weight: 500;
+}
+
+.capacity-advisor {
+  margin-top: 8px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  background: #FCF2E3;
+  border: 1px solid #ECD0A6;
+  color: #6E4312;
+  font-size: .83rem;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.advisor-switch {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #7A5638;
+  background: #7A5638;
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.advisor-switch:hover { background: #5D4028; }
+
+.purpose-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.purpose-chip {
+  flex: 1 1 auto;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line);
+  background: var(--sand);
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: .88rem;
+  text-align: center;
+  transition: .2s var(--ease);
+}
+.section:not(.section-alt) .purpose-chip { background: var(--bg); }
+.purpose-chip:hover { border-color: var(--bronze); color: var(--ink); }
+.purpose-chip.active {
+  background: var(--bronze);
+  border-color: var(--bronze);
+  color: var(--on-accent);
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--bronze) 68%, transparent);
+}
+
+/* ---- E. Modal Zoom Button, Share, Fullscreen Lightbox, Dock & Toast ---- */
+.gallery-track { cursor: zoom-in; }
+.gallery-zoom-btn {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .6);
+  background: rgba(24, 18, 14, .62);
+  color: #fff;
+  font-size: .76rem;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform .3s var(--spring), background .2s;
+}
+.gallery-zoom-btn:hover { background: rgba(24, 18, 14, .85); transform: scale(1.05); }
+.modal-share-btn { flex-shrink: 0; }
+
+/* Fullscreen Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 9, 7, .94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.lightbox-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 2;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lightbox-caption { font-size: .9rem; font-weight: 500; color: rgba(255,255,255,.88); }
+.lightbox-close,
+.lightbox-nav {
+  position: relative;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .35);
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(10px);
+  transition: transform .25s var(--spring), background .2s, opacity .2s;
+}
+.lightbox-close:hover,
+.lightbox-nav:not([disabled]):hover { background: rgba(255, 255, 255, .28); transform: scale(1.08); }
+.lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); }
+.lightbox-nav:not([disabled]):hover { transform: translateY(-50%) scale(1.08); }
+.lightbox-nav[disabled] { opacity: .3; cursor: default; }
+.lightbox-nav.prev { left: 16px; }
+.lightbox-nav.next { right: 16px; }
+.lightbox-stage {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  max-width: min(92vw, 1240px);
+  max-height: 82dvh;
+  display: grid;
+  place-items: center;
+}
+.lightbox-stage img {
+  max-width: 100%;
+  max-height: 82dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+}
+
+/* Desktop Floating WA Pill vs Mobile Bottom Action Dock */
+.wa-float {
+  width: auto;
+  height: 54px;
+  padding: 0 20px 0 16px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: .9rem;
+}
+.wa-float::before { border-radius: 999px; }
+.wa-float-label { white-space: nowrap; }
+
+.mobile-dock { display: none; }
+
+@media (max-width: 767px) {
+  .wa-float { display: none !important; }
+  .mobile-dock {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 58;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 92%, #fff);
+    border: 1px solid var(--line);
+    box-shadow: 0 14px 34px -8px rgba(20, 14, 10, .34);
+    transform: translateY(140%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .36s cubic-bezier(.22, 1.15, .36, 1), opacity .25s;
+  }
+  .mobile-dock.visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  body.no-scroll .mobile-dock {
+    transform: translateY(140%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  body.glass .mobile-dock {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--bg) 68%, rgba(255,255,255,.42)), color-mix(in srgb, var(--bg) 50%, rgba(255,255,255,.22)));
+    backdrop-filter: blur(20px) saturate(200%);
+    -webkit-backdrop-filter: blur(20px) saturate(200%);
+    border: 1.5px solid rgba(255, 255, 255, .86);
+    box-shadow: inset 0 1.5px 2px #fff, 0 16px 36px -8px rgba(20, 14, 10, .38);
+  }
+  .mobile-dock .btn { padding: 11px 15px; font-size: .88rem; }
+  .gallery-zoom-btn span:not(.ico) { display: none; }
+  .gallery-zoom-btn { padding: 7px; }
+}
+
+/* UX Toast Notification */
+.ux-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 16px);
+  z-index: 180;
+  background: rgba(28, 21, 18, .94);
+  color: #FAF8F5;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-size: .86rem;
+  font-weight: 600;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .32);
+  border: 1px solid rgba(255, 255, 255, .16);
+  backdrop-filter: blur(12px);
+  max-width: min(90vw, 460px);
+  text-align: center;
+  opacity: 0;
+  transition: opacity .24s, transform .3s var(--spring);
+  pointer-events: none;
+}
+.ux-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* =========================================================================
+   60FPS RESPONSIVE POLISH + FULL THEME PERSONALITIES (STATIC vs GLASS)
+   ========================================================================= */
+
+/* 1. Zero-Delay Touch & Fast Snappy Reveal */
+a, button, input, select, textarea, summary, [role="button"] {
+  touch-action: manipulation;
+}
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity .38s cubic-bezier(.22, .61, .36, 1) var(--stagger, 0ms),
+    transform .42s cubic-bezier(.22, 1.08, .36, 1) var(--stagger, 0ms);
+}
+.reveal.in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Respons tekan instan (<16ms) untuk SEMUA kontrol di kedua mode */
+.filter-pill.is-pressing,
+.purpose-chip.is-pressing,
+.preset-chip.is-pressing,
+.stepper-btn.is-pressing,
+.card-icon-pill.is-pressing,
+.nav-toggle.is-pressing {
+  transform: scale(0.93) !important;
+  transition-duration: .06s !important;
+}
+
+/* 2. Perbaikan Celah Layout Responsif Mobile & Tablet */
+/* Tutup celah 10px di atas Floating Glass Header saat di-scroll agar teks halaman tidak mengintip patah */
+body.glass .site-header.scrolled::after {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 18px;
+  z-index: -2;
+  background: linear-gradient(180deg, var(--bg) 35%, transparent 100%);
+  pointer-events: none;
+}
+
+/* Tanggal Check-in & Check-out 2 kolom berdampingan mulai dari HP 360px+ */
+@media (min-width: 360px) {
+  .booking-form .field-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 10px;
+  }
+  .booking-form input[type="date"] {
+    padding: 10px 10px;
+    font-size: .92rem;
+  }
+}
+
+/* Filter Kapasitas 2x2 Penuh & Rapi di HP (tidak pernah ada pil ke-4 terpotong!) */
+@media (max-width: 539px) {
+  .catalog-toolbar { width: 100%; }
+  .filter-pills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    border-radius: 16px;
+    padding: 5px;
+    gap: 5px;
+  }
+  .filter-pill {
+    text-align: center;
+    padding: 10px 10px;
+    border-radius: 12px;
+    font-size: .84rem;
+  }
+
+  /* Hero Facts kompak 3 kolom rata di HP */
+  .hero-facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .hero-facts li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.25;
+    font-size: .74rem;
+  }
+  body.glass .hero-facts li {
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+  .hero-facts strong {
+    font-size: 1.02rem;
+    margin: 0 0 2px;
+  }
+}
+
+/* Mobile Dock Ramping & Terpusat di Layar HP */
+@media (max-width: 767px) {
+  .mobile-dock {
+    left: 50%;
+    right: auto;
+    width: calc(100% - 28px);
+    max-width: 356px;
+    transform: translate3d(-50%, 140%, 0);
+    padding: 6px;
+    gap: 6px;
+  }
+  .mobile-dock.visible {
+    transform: translate3d(-50%, 0, 0);
+  }
+  body.no-scroll .mobile-dock {
+    transform: translate3d(-50%, 140%, 0);
+  }
+}
+
+/* Tablet 768px–1023px: tombol aksi di kartu 2 kolom tetap lega */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .villa-body { padding: 20px 20px 22px; }
+  .villa-actions .btn { padding: .72rem .65rem; font-size: .84rem; }
+}
+
+/* =========================================================================
+   3. FULL PERSONALITY: MODE STATIC ("BOUTIQUE LUXURY RESORT")
+   Kontras permukaan tajam, bingkai arsitektural, sapuan kilau, & pegas taktil
+   ========================================================================= */
+body:not(.glass) .section-alt {
+  background: var(--sand);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, var(--sand));
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, var(--sand));
+}
+
+/* Kartu Putih-Gading Tegas di atas Latar Krem/Sand (tidak pucat menyatu!) */
+body:not(.glass) .villa-card,
+body:not(.glass) .feature,
+body:not(.glass) .testi-card,
+body:not(.glass) .location,
+body:not(.glass) .booking-form,
+body:not(.glass) .faq-item {
+  background: color-mix(in srgb, var(--bg) 28%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--ink) 13%, var(--bg));
+  box-shadow:
+    0 2px 4px rgba(32, 22, 18, .04),
+    0 12px 28px -12px rgba(32, 22, 18, .12);
+}
+
+/* Mode gelap (jika latar gelap dipilih): jaga kartu tetap elegan sedikit lebih terang dari latar */
+body:not(.glass) .villa-card:hover,
+body:not(.glass) .feature:hover,
+body:not(.glass) .testi-card:hover,
+body:not(.glass) .location:hover {
+  border-color: color-mix(in srgb, var(--bronze) 48%, var(--line));
+  box-shadow:
+    0 4px 10px rgba(32, 22, 18, .06),
+    0 22px 42px -14px rgba(32, 22, 18, .20);
+}
+
+/* Sapuan Kilau Halus (Light Sheen) & Pegas Taktil pada Tombol Static */
+body:not(.glass) .btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  left: -120%;
+  width: 65%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.26) 50%, transparent 100%);
+  transform: skewX(-18deg);
+  transition: left .55s var(--ease);
+  pointer-events: none;
+}
+body:not(.glass) .btn-primary:hover::after {
+  left: 145%;
+}
+body:not(.glass) .btn.is-pressing {
+  transform: translateY(2px) scale(0.955) !important;
+  transition-duration: .07s !important;
+}
+body:not(.glass) .btn.static-pop,
+body:not(.glass) .filter-pill.static-pop,
+body:not(.glass) .purpose-chip.static-pop {
+  animation: staticTactilePop .38s cubic-bezier(0.34, 1.52, 0.64, 1);
+}
+@keyframes staticTactilePop {
+  0%   { transform: scale(0.955); }
+  55%  { transform: translateY(-2px) scale(1.025); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Header Static: tegas dengan bayangan hangat & aksen bawah halus */
+body:not(.glass) .site-header {
+  background: color-mix(in srgb, var(--bg) 95%, #ffffff);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, var(--bg));
+}
+body:not(.glass) .site-header.scrolled {
+  box-shadow: 0 8px 26px -12px rgba(32, 22, 18, .18);
+}
+
+/* =========================================================================
+   4. FULL PERSONALITY: MODE LIQUID GLASS ("iOS 26 SPATIAL GLASS UI")
+   Seluruh permukaan (kartu, section, form, FAQ, modal, tombol) menjadi kaca berlapis!
+   ========================================================================= */
+/* Ambient Mesh Cahaya Lembut di Latar Section agar Kartu Kaca Tembus Bercahaya */
+body.glass main.page {
+  background:
+    radial-gradient(640px 480px at 8% 24%, color-mix(in srgb, var(--bronze) 15%, transparent) 0%, transparent 70%),
+    radial-gradient(580px 520px at 92% 46%, color-mix(in srgb, var(--bronze) 13%, transparent) 0%, transparent 72%),
+    radial-gradient(700px 500px at 16% 74%, color-mix(in srgb, var(--sand) 90%, transparent) 0%, transparent 75%),
+    radial-gradient(620px 480px at 88% 88%, color-mix(in srgb, var(--bronze) 14%, transparent) 0%, transparent 70%),
+    var(--bg);
+}
+body.glass .section-alt {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--sand) 58%, transparent) 0%,
+    color-mix(in srgb, var(--sand) 78%, transparent) 50%,
+    color-mix(in srgb, var(--sand) 58%, transparent) 100%
+  );
+}
+
+/* Kartu-Kartu, Form, FAQ, & Checktime menjadi Frosted Translucent Glass Panels! */
+body.glass .villa-card,
+body.glass .feature,
+body.glass .testi-card,
+body.glass .location,
+body.glass .booking-form,
+body.glass .faq-item,
+body.glass .checktime {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--bg) 52%, rgba(255, 255, 255, .62)) 0%,
+    color-mix(in srgb, var(--bg) 38%, rgba(255, 255, 255, .26)) 100%
+  );
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1.5px solid color-mix(in srgb, var(--bg) 25%, rgba(255, 255, 255, .86));
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, .75),
+    inset 0 -3px 10px rgba(255, 255, 255, .2),
+    0 16px 38px -14px rgba(28, 20, 16, .16),
+    0 2px 8px rgba(28, 20, 16, .05);
+}
+
+body.glass .villa-card:hover,
+body.glass .feature:hover,
+body.glass .testi-card:hover,
+body.glass .location:hover {
+  border-color: rgba(255, 255, 255, .96);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, .9),
+    0 24px 48px -14px rgba(28, 20, 16, .24),
+    0 4px 12px color-mix(in srgb, var(--bronze) 16%, transparent);
+}
+
+/* Input & Chips di dalam Form Liquid Glass */
+body.glass .booking-form input,
+body.glass .booking-form select,
+body.glass .stepper-wrap,
+body.glass .purpose-chip:not(.active),
+body.glass .fac-chip:not(.fac-chip-more) {
+  background: color-mix(in srgb, var(--bg) 55%, rgba(255, 255, 255, .48));
+  border-color: color-mix(in srgb, var(--ink) 10%, rgba(255, 255, 255, .82));
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, .72);
+}
+
+/* Modal Pop-up Detail Villa Berwujud iOS 26 Translucent Glass Sheet */
+body.glass .modal-panel {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--bg) 76%, rgba(255, 255, 255, .52)) 0%,
+    color-mix(in srgb, var(--bg) 66%, rgba(255, 255, 255, .32)) 100%
+  );
+  backdrop-filter: blur(26px) saturate(195%);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  border: 1.5px solid rgba(255, 255, 255, .82);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, .85),
+    0 32px 70px -16px rgba(14, 10, 8, .52);
 }

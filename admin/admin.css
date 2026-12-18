@@ -634,3 +634,6 @@ p { margin: 0 0 12px; }
     text-align: center;
   }
 }
+
+/* Respons sentuh instan 0ms delay di seluruh tombol & kontrol Admin */
+a, button, input, select, textarea, label { touch-action: manipulation; }

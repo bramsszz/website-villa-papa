@@ -19,16 +19,6 @@
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
-  <!-- Filter Pembiasan Optik Lensa Air (iOS 26 Liquid Glass SVG Filter) -->
-  <svg class="liquid-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      <filter id="ios-liquid-glass" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="wave" />
-        <feGaussianBlur in="wave" stdDeviation="3.5" result="smoothWave" />
-        <feDisplacementMap in="SourceGraphic" in2="smoothWave" scale="14" xChannelSelector="R" yChannelSelector="G" result="refracted" />
-      </filter>
-    </defs>
-  </svg>
 
   <!-- ================= BANNER PENGUMUMAN / PROMO ================= -->
   <div class="promo-bar" id="promoBar" hidden>
@@ -93,6 +83,18 @@
           <h2>Pilih Unit Villa yang Sesuai Kebutuhan Anda</h2>
           <p class="section-lead">Setiap unit disewakan satu rumah penuh secara privat dengan fasilitas lengkap. <span data-price-note></span></p>
         </div>
+
+        <!-- Filter Cepat Kapasitas Rombongan -->
+        <div class="catalog-toolbar reveal" id="catalogToolbar">
+          <div class="filter-pills" id="villaFilterBar" role="tablist" aria-label="Filter kapasitas tamu">
+            <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">Semua Unit</button>
+            <button type="button" class="filter-pill" data-filter="small" role="tab" aria-selected="false">6–10 Tamu</button>
+            <button type="button" class="filter-pill" data-filter="medium" role="tab" aria-selected="false">12–15 Tamu</button>
+            <button type="button" class="filter-pill" data-filter="large" role="tab" aria-selected="false">15–20 Tamu</button>
+          </div>
+          <p class="filter-status" id="filterStatus" aria-live="polite">Menampilkan 4 unit villa privat</p>
+        </div>
+
         <div class="villa-grid" id="villaGrid"><!-- dirender dari data.js --></div>
       </div>
     </section>
@@ -156,42 +158,60 @@
         </div>
 
         <form class="booking-form" id="bookingForm" novalidate>
-          <h3 class="form-title">Formulir Pemesanan</h3>
+          <div class="form-head">
+            <h3 class="form-title">Formulir Pemesanan</h3>
+            <span class="form-step-badge">Respon Cepat WA</span>
+          </div>
 
           <div class="field">
             <label for="fVilla">Pilihan Villa</label>
             <div class="select-wrap">
               <select id="fVilla" name="villa" required></select>
             </div>
+            <p class="field-hint" id="villaQuickMeta" hidden></p>
           </div>
 
           <div class="field">
             <label for="fName">Atas Nama</label>
-            <input type="text" id="fName" name="name" placeholder="Nama lengkap pemesan" autocomplete="name" required />
+            <input type="text" id="fName" name="name" placeholder="Contoh: Ibu Ratna / Bpk. Budi" autocomplete="name" required />
           </div>
 
-          <div class="field-row">
-            <div class="field">
-              <label for="fIn">Tanggal Check-in</label>
-              <input type="date" id="fIn" name="checkin" required />
-            </div>
-            <div class="field">
-              <label for="fOut">Tanggal Check-out</label>
-              <input type="date" id="fOut" name="checkout" required />
-            </div>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="fGuests">Perkiraan Jumlah Tamu</label>
-              <input type="number" id="fGuests" name="guests" min="1" max="100" inputmode="numeric" placeholder="Contoh: 10" required />
-            </div>
-            <div class="field">
-              <label for="fPurpose">Keperluan</label>
-              <div class="select-wrap">
-                <select id="fPurpose" name="purpose" required></select>
+          <div class="field">
+            <div class="label-row">
+              <label for="fIn">Jadwal Menginap</label>
+              <div class="date-presets" aria-label="Pintasan pilih tanggal">
+                <button type="button" class="preset-chip" data-date-preset="tomorrow">Besok (1 mlm)</button>
+                <button type="button" class="preset-chip" data-date-preset="weekend">Akhir Pekan Ini</button>
               </div>
             </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="fIn" class="sub-label">Check-in</label>
+                <input type="date" id="fIn" name="checkin" required />
+              </div>
+              <div class="field">
+                <label for="fOut" class="sub-label">Check-out</label>
+                <input type="date" id="fOut" name="checkout" required />
+              </div>
+            </div>
+            <div class="stay-summary" id="staySummary" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="fGuests">Perkiraan Jumlah Tamu</label>
+            <div class="stepper-wrap">
+              <button type="button" class="stepper-btn" id="guestMinus" aria-label="Kurangi jumlah tamu">−</button>
+              <input type="number" id="fGuests" name="guests" min="1" max="100" value="8" inputmode="numeric" required />
+              <span class="stepper-unit">orang</span>
+              <button type="button" class="stepper-btn" id="guestPlus" aria-label="Tambah jumlah tamu">+</button>
+            </div>
+            <div class="capacity-advisor" id="capacityAdvisor" hidden></div>
+          </div>
+
+          <div class="field">
+            <label id="purposeLabel">Keperluan Menginap</label>
+            <input type="hidden" id="fPurpose" name="purpose" required />
+            <div class="purpose-chips" id="purposeChips" role="radiogroup" aria-labelledby="purposeLabel"></div>
           </div>
 
           <p class="form-error" id="formError" role="alert" hidden></p>
@@ -262,10 +282,21 @@
     </div>
   </footer>
 
-  <!-- Floating WhatsApp -->
-  <a href="#" class="wa-float" data-wa-general target="_blank" rel="noopener" aria-label="Chat WhatsApp Villa Talenta">
+  <!-- Floating WhatsApp (Desktop Pill) -->
+  <a href="#" class="wa-float" id="waFloat" data-wa-general target="_blank" rel="noopener" aria-label="Chat WhatsApp Villa Talenta">
     <span class="ico" data-icon="whatsapp"></span>
+    <span class="wa-float-label">Tanya Admin</span>
   </a>
+
+  <!-- Sticky Mobile Bottom Action Dock -->
+  <div class="mobile-dock" id="mobileDock" aria-label="Aksi cepat pemesanan">
+    <a href="#" class="btn btn-outline btn-sm dock-wa" data-wa-general target="_blank" rel="noopener">
+      <span class="ico" data-icon="whatsapp"></span> Chat WA
+    </a>
+    <a href="#pesan" class="btn btn-primary btn-sm dock-book" id="dockBookBtn">
+      Cek Tanggal &amp; Harga
+    </a>
+  </div>
 
   <!-- ================= MODAL DETAIL ================= -->
   <div class="modal" id="villaModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
@@ -276,11 +307,14 @@
       </button>
 
       <div class="gallery" id="gallery">
-        <div class="gallery-track" id="galleryTrack"></div>
+        <div class="gallery-track" id="galleryTrack" title="Ketuk foto untuk memperbesar layar penuh"></div>
         <button class="gallery-nav prev" id="galPrev" aria-label="Foto sebelumnya"><span class="ico" data-icon="chevronLeft"></span></button>
         <button class="gallery-nav next" id="galNext" aria-label="Foto berikutnya"><span class="ico" data-icon="chevronRight"></span></button>
         <div class="gallery-dots" id="galDots"></div>
         <span class="gallery-count" id="galCount"></span>
+        <button type="button" class="gallery-zoom-btn" id="galZoomBtn" aria-label="Perbesar foto layar penuh">
+          <span class="ico" data-icon="expand"></span> Perbesar
+        </button>
       </div>
 
       <div class="modal-body">
@@ -289,14 +323,17 @@
             <p class="modal-area" id="modalArea"></p>
             <h3 id="modalTitle"></h3>
           </div>
+          <button type="button" class="btn btn-outline btn-sm modal-share-btn" id="modalShareBtn" aria-label="Bagikan link villa ini">
+            <span class="ico" data-icon="share"></span> Bagikan
+          </button>
         </div>
         <p class="modal-summary" id="modalSummary"></p>
         <div class="modal-meta" id="modalMeta"></div>
 
-        <h4 class="modal-sub">Fasilitas</h4>
+        <h4 class="modal-sub">Fasilitas Lengkap</h4>
         <ul class="facility-list" id="modalFacilities"></ul>
 
-        <h4 class="modal-sub">Wisata Terdekat</h4>
+        <h4 class="modal-sub">Jarak ke Wisata Batu</h4>
         <ul class="nearby-list" id="modalNearby"></ul>
 
         <p class="modal-price"><span class="ico" data-icon="tag"></span> <span data-price-note></span></p>
@@ -312,6 +349,25 @@
       </div>
     </div>
   </div>
+
+  <!-- ================= FULLSCREEN PHOTO LIGHTBOX ================= -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Tampilan foto layar penuh" hidden>
+    <div class="lightbox-backdrop" data-lb-close></div>
+    <div class="lightbox-top">
+      <span class="lightbox-caption" id="lbCaption"></span>
+      <button type="button" class="lightbox-close" data-lb-close aria-label="Tutup foto layar penuh">
+        <span class="ico" data-icon="close"></span>
+      </button>
+    </div>
+    <button type="button" class="lightbox-nav prev" id="lbPrev" aria-label="Foto sebelumnya"><span class="ico" data-icon="chevronLeft"></span></button>
+    <figure class="lightbox-stage">
+      <img id="lbImg" src="" alt="" />
+    </figure>
+    <button type="button" class="lightbox-nav next" id="lbNext" aria-label="Foto berikutnya"><span class="ico" data-icon="chevronRight"></span></button>
+  </div>
+
+  <!-- Notifikasi UX Singkat -->
+  <div class="ux-toast" id="uxToast" role="status" aria-live="polite" hidden></div>
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/main.js"></script>

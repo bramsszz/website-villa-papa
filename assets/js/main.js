@@ -60,6 +60,10 @@ function start(C) {
     instagram: S('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/>'),
     facebook: S('<path d="M14 8.5V7a1.5 1.5 0 0 1 1.5-1.5H17V2.5h-2.5A4.5 4.5 0 0 0 10 7v1.5H7.5v3H10V21.5h4V11.5h2.6l.4-3H14Z"/>'),
     tiktok: S('<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.3 4.5 5 4.8"/>'),
+    share: S('<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 13.3 7.4 4.4M15.7 6.3l-7.4 4.4"/>'),
+    expand: S('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'),
+    camera: S('<path d="M4 8h3l2-2.5h6L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13.5" r="3.2"/>'),
+    check: S('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   };
 
   const icon = (name) => `<span class="ico">${ICONS[name] || ICONS.link}</span>`;
@@ -211,14 +215,87 @@ function start(C) {
   }
 
   /* ---------------------------------------------------------------------
-     VILLA CATALOG (4 UNIT BERDIRI SENDIRI)
+     UX HELPERS: TOAST, CAPACITY PARSER & SHARE
      --------------------------------------------------------------------- */
+  let uxToastTimer;
+  function showUxToast(msg) {
+    const t = $("#uxToast");
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    t.classList.remove("show");
+    void t.offsetWidth;
+    t.classList.add("show");
+    clearTimeout(uxToastTimer);
+    uxToastTimer = setTimeout(() => {
+      t.classList.remove("show");
+      setTimeout(() => { t.hidden = true; }, 260);
+    }, 3200);
+  }
+
+  function parseCapRange(str) {
+    const nums = String(str || "").match(/\d+/g);
+    if (!nums || !nums.length) return { min: 1, max: 20 };
+    const a = Number(nums[0]);
+    const b = nums.length > 1 ? Number(nums[1]) : a;
+    return { min: Math.min(a, b), max: Math.max(a, b) };
+  }
+
+  async function shareVilla(v) {
+    const base = window.location.href.split("#")[0];
+    const url = `${base}#${v.id}`;
+    const title = `${v.name} — ${C.brand.name} (${C.brand.tagline})`;
+    const text = `${v.name} (${v.capacity}, ${v.bedrooms} kamar tidur) di ${v.area}. Lihat foto & fasilitasnya:`;
+    if (navigator.share) {
+      try { await navigator.share({ title, text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showUxToast(`Link ${v.name} disalin — siap dibagikan ke grup keluarga!`);
+    } catch {
+      window.prompt("Salin tautan villa ini:", url);
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+     VILLA CATALOG (MINI-SLIDER, PREVIEW FASILITAS, SHARE & FILTER TAMU)
+     --------------------------------------------------------------------- */
+  function matchesFilter(v, key) {
+    if (!key || key === "all") return true;
+    const { min, max } = parseCapRange(v.capacity);
+    if (key === "small") return max <= 11 || min <= 8;
+    if (key === "medium") return max >= 11 && min <= 15;
+    if (key === "large") return max >= 15;
+    return true;
+  }
+
   function renderCatalog() {
     const grid = $("#villaGrid");
-    grid.innerHTML = C.villas.map((v, i) => `
-      <article class="villa-card reveal" data-id="${esc(v.id)}">
+    grid.innerHTML = C.villas.map((v, i) => {
+      const photos = (v.gallery && v.gallery.length ? v.gallery : [v.cover]).slice(0, 6);
+      const topFacs = (v.facilities || []).slice(0, 4);
+      const restFacCount = Math.max(0, (v.facilities || []).length - topFacs.length);
+      return `
+      <article class="villa-card reveal" data-id="${esc(v.id)}" data-slide="0">
         <div class="villa-media" data-detail="${esc(v.id)}" role="button" tabindex="0" aria-label="Lihat detail ${esc(v.name)}">
-          <img src="${esc(safe(v.cover))}" alt="Foto ${esc(v.name)}" loading="lazy" width="1200" height="750" data-fb="${esc(v.id)}" />
+          <div class="card-track">
+            ${photos.map((src, pi) => `
+              <img src="${esc(safe(src))}" alt="Foto ${esc(v.name)} (${pi + 1})" loading="lazy" width="1200" height="750" data-fb="${esc(v.id)}-${pi}" />
+            `).join("")}
+          </div>
+          <div class="card-top-badges">
+            <span class="photo-count-pill">${icon("camera")} ${photos.length} Foto</span>
+            <button type="button" class="card-icon-pill" data-share-villa="${esc(v.id)}" aria-label="Bagikan ${esc(v.name)}" title="Bagikan link unit ini">
+              ${icon("share")}
+            </button>
+          </div>
+          ${photos.length > 1 ? `
+            <button type="button" class="card-slide-nav prev" data-card-nav="-1" aria-label="Foto sebelumnya">${icon("chevronLeft")}</button>
+            <button type="button" class="card-slide-nav next" data-card-nav="1" aria-label="Foto berikutnya">${icon("chevronRight")}</button>
+            <div class="card-dots" aria-hidden="true">
+              ${photos.map((_, pi) => `<span class="${pi === 0 ? "active" : ""}"></span>`).join("")}
+            </div>
+          ` : ""}
           <span class="villa-num" aria-hidden="true">0${i + 1}</span>
         </div>
         <div class="villa-body">
@@ -230,24 +307,103 @@ function start(C) {
             <li>${icon("bed")} ${v.bedrooms} kamar tidur</li>
             <li>${icon("bath")} ${v.bathrooms} kamar mandi</li>
           </ul>
+          <div class="card-fac-chips">
+            ${topFacs.map((f) => `<span class="fac-chip">${icon(f.icon)} ${esc(f.label)}</span>`).join("")}
+            ${restFacCount > 0 ? `<button type="button" class="fac-chip fac-chip-more" data-detail="${esc(v.id)}">+${restFacCount} lainnya</button>` : ""}
+          </div>
           <p class="villa-price">${icon("tag")} <span>${esc(C.priceNote)}</span></p>
           <div class="villa-actions">
             <button type="button" class="btn btn-outline" data-detail="${esc(v.id)}">Lihat Detail</button>
             <a class="btn btn-primary" data-wa-villa="${esc(v.id)}" href="${waLink(MSG.unit(v))}" target="_blank" rel="noopener">${icon("whatsapp")} Cek Harga</a>
           </div>
         </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
+
+    // sinkronkan indikator dot saat user swipe foto langsung di kartu HP
+    $$(".villa-card", grid).forEach((card) => {
+      const tr = $(".card-track", card);
+      if (!tr) return;
+      let tm;
+      tr.addEventListener("scroll", () => {
+        clearTimeout(tm);
+        tm = setTimeout(() => {
+          const idx = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth));
+          card.dataset.slide = String(idx);
+          $$(".card-dots span", card).forEach((d, di) => d.classList.toggle("active", di === idx));
+        }, 50);
+      }, { passive: true });
+    });
 
     grid.addEventListener("click", (e) => {
+      const shareBtn = e.target.closest("[data-share-villa]");
+      if (shareBtn) {
+        e.stopPropagation();
+        const v = C.villas.find((x) => x.id === shareBtn.dataset.shareVilla);
+        if (v) shareVilla(v);
+        return;
+      }
+      const navBtn = e.target.closest("[data-card-nav]");
+      if (navBtn) {
+        e.stopPropagation();
+        const card = navBtn.closest(".villa-card");
+        const tr = $(".card-track", card);
+        const total = tr ? tr.children.length : 1;
+        const cur = Number(card.dataset.slide || 0);
+        const next = (cur + Number(navBtn.dataset.cardNav) + total) % total;
+        card.dataset.slide = String(next);
+        tr.scrollTo({ left: next * tr.clientWidth, behavior: "smooth" });
+        $$(".card-dots span", card).forEach((d, di) => d.classList.toggle("active", di === next));
+        return;
+      }
       const waBtn = e.target.closest("[data-wa-villa]");
       if (waBtn) { trackInquiry({ type: "click", target: waBtn.dataset.waVilla }); return; }
       const t = e.target.closest("[data-detail]");
-      if (t) openModal(t.dataset.detail, t);
+      if (t) {
+        const card = t.closest(".villa-card");
+        const startIdx = card ? Number(card.dataset.slide || 0) : 0;
+        openModal(t.dataset.detail, t, startIdx);
+      }
     });
+
     grid.addEventListener("keydown", (e) => {
       const t = e.target.closest(".villa-media[data-detail]");
-      if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openModal(t.dataset.detail, t); }
+      if (t && (e.key === "Enter" || e.key === " ") && e.target === t) {
+        e.preventDefault();
+        openModal(t.dataset.detail, t, 0);
+      }
     });
+
+    // Filter bar kapasitas tamu
+    const filterBar = $("#villaFilterBar");
+    if (filterBar) {
+      filterBar.addEventListener("click", (e) => {
+        const pill = e.target.closest("[data-filter]");
+        if (!pill) return;
+        const key = pill.dataset.filter;
+        $$(".filter-pill", filterBar).forEach((b) => {
+          const on = b === pill;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        let shown = 0;
+        $$(".villa-card", grid).forEach((card) => {
+          const v = C.villas.find((x) => x.id === card.dataset.id);
+          const ok = v ? matchesFilter(v, key) : true;
+          card.hidden = !ok;
+          if (ok) {
+            shown++;
+            card.classList.add("in");
+          }
+        });
+        const statusEl = $("#filterStatus");
+        if (statusEl) {
+          statusEl.textContent = key === "all"
+            ? `Menampilkan seluruh ${shown} unit villa privat`
+            : `Menampilkan ${shown} unit yang sesuai kapasitas pilihan Anda`;
+        }
+      });
+    }
   }
 
   /* ---------------------------------------------------------------------
@@ -279,15 +435,17 @@ function start(C) {
   }
 
   /* ---------------------------------------------------------------------
-     MODAL DETAIL
+     MODAL DETAIL & FULLSCREEN PHOTO LIGHTBOX
      --------------------------------------------------------------------- */
   const modal = $("#villaModal");
   const track = $("#galleryTrack");
+  const lightbox = $("#lightbox");
   let currentVilla = null;
+  let currentPhotos = [];
   let lastFocus = null;
   let galIndex = 0;
 
-  function openModal(id, trigger) {
+  function openModal(id, trigger, startSlide = 0) {
     const v = C.villas.find((x) => x.id === id);
     if (!v) return;
     currentVilla = v;
@@ -305,28 +463,62 @@ function start(C) {
       `<li>${icon("pin")}<span class="name">${esc(n.name)}</span><span class="dist">${esc(n.distance)}</span></li>`).join("");
     $("#modalMaps").href = safe(C.maps[v.mapsKey]) || "#";
 
-    const photos = v.gallery && v.gallery.length ? v.gallery : [v.cover];
-    track.innerHTML = photos.map((src, i) =>
+    currentPhotos = v.gallery && v.gallery.length ? v.gallery : [v.cover];
+    track.innerHTML = currentPhotos.map((src, i) =>
       `<img src="${esc(safe(src))}" alt="${esc(v.name)} — foto ${i + 1}" loading="${i ? "lazy" : "eager"}" data-fb="${esc(v.id)}-${i}" />`).join("");
-    $("#galDots").innerHTML = photos.map((_, i) =>
+    $("#galDots").innerHTML = currentPhotos.map((_, i) =>
       `<button type="button" aria-label="Foto ${i + 1}" data-i="${i}"></button>`).join("");
-    track.style.scrollBehavior = "auto";
-    track.scrollLeft = 0;
-    track.style.scrollBehavior = "";
-    galIndex = 0;
-    updateGallery();
 
     modal.hidden = false;
     document.body.classList.add("no-scroll");
     $(".modal-panel", modal).scrollTop = 0;
-    requestAnimationFrame(() => $(".modal-close", modal).focus());
+
+    galIndex = Math.max(0, Math.min(currentPhotos.length - 1, Number(startSlide) || 0));
+    requestAnimationFrame(() => {
+      track.style.scrollBehavior = "auto";
+      track.scrollLeft = galIndex * track.clientWidth;
+      track.style.scrollBehavior = "";
+      updateGallery();
+      $(".modal-close", modal).focus({ preventScroll: true });
+    });
+
+    try { history.replaceState(null, "", `#${v.id}`); } catch {}
   }
 
   function closeModal(restoreFocus = true) {
     if (modal.hidden) return;
+    if (lightbox && !lightbox.hidden) closeLightbox();
     modal.hidden = true;
     document.body.classList.remove("no-scroll");
+    if (window.location.hash && /^#villa-\d+$/.test(window.location.hash)) {
+      try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch {}
+    }
     if (restoreFocus && lastFocus) lastFocus.focus({ preventScroll: true });
+  }
+
+  function openLightbox(idx) {
+    if (!lightbox || !currentPhotos.length || !currentVilla) return;
+    galIndex = Math.max(0, Math.min(currentPhotos.length - 1, idx));
+    renderLightboxSlide();
+    lightbox.hidden = false;
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+  }
+
+  function renderLightboxSlide() {
+    if (!lightbox || !currentVilla) return;
+    const n = currentPhotos.length;
+    const img = $("#lbImg");
+    img.dataset.fb = `${currentVilla.id}-${galIndex}`;
+    delete img.dataset.fbDone;
+    img.src = safe(currentPhotos[galIndex]);
+    img.alt = `${currentVilla.name} — Foto ${galIndex + 1} dari ${n}`;
+    $("#lbCaption").textContent = `${currentVilla.name} · Foto ${galIndex + 1} dari ${n}`;
+    $("#lbPrev").disabled = galIndex <= 0;
+    $("#lbNext").disabled = galIndex >= n - 1;
   }
 
   function updateGallery() {
@@ -336,6 +528,7 @@ function start(C) {
     $("#galNext").disabled = galIndex >= n - 1;
     $("#galCount").textContent = `${galIndex + 1} / ${n}`;
     $("#galDots").style.display = n > 1 ? "" : "none";
+    if (lightbox && !lightbox.hidden) renderLightboxSlide();
   }
   function goTo(i) {
     const n = track.children.length;
@@ -348,10 +541,28 @@ function start(C) {
   track.addEventListener("scroll", () => {
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => {
-      const i = Math.round(track.scrollLeft / track.clientWidth);
+      const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
       if (i !== galIndex) { galIndex = i; updateGallery(); }
     }, 60);
   }, { passive: true });
+
+  // Klik foto galeri / tombol Perbesar -> buka Fullscreen Lightbox
+  track.addEventListener("click", () => openLightbox(galIndex));
+  if ($("#galZoomBtn")) $("#galZoomBtn").addEventListener("click", () => openLightbox(galIndex));
+  if ($("#modalShareBtn")) {
+    $("#modalShareBtn").addEventListener("click", () => { if (currentVilla) shareVilla(currentVilla); });
+  }
+  if (lightbox) {
+    lightbox.addEventListener("click", (e) => { if (e.target.closest("[data-lb-close]")) closeLightbox(); });
+    $("#lbPrev").addEventListener("click", () => goTo(galIndex - 1));
+    $("#lbNext").addEventListener("click", () => goTo(galIndex + 1));
+    let lbStartX = 0;
+    lightbox.addEventListener("touchstart", (e) => { lbStartX = e.touches[0].clientX; }, { passive: true });
+    lightbox.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - lbStartX;
+      if (Math.abs(dx) > 45) goTo(galIndex + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
 
   $("#galPrev").addEventListener("click", () => goTo(galIndex - 1));
   $("#galNext").addEventListener("click", () => goTo(galIndex + 1));
@@ -363,6 +574,11 @@ function start(C) {
   modal.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeModal(); });
 
   document.addEventListener("keydown", (e) => {
+    if (lightbox && !lightbox.hidden) {
+      if (e.key === "Escape") { e.preventDefault(); closeLightbox(); return; }
+      if (e.key === "ArrowLeft") { goTo(galIndex - 1); return; }
+      if (e.key === "ArrowRight") { goTo(galIndex + 1); return; }
+    }
     if (modal.hidden) return;
     if (e.key === "Escape") closeModal();
     if (e.key === "ArrowLeft") goTo(galIndex - 1);
@@ -386,9 +602,12 @@ function start(C) {
   function selectVillaInForm(id) {
     const sel = $("#fVilla");
     sel.value = id;
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
     const field = sel.closest(".field");
     field.classList.remove("invalid", "flash");
     $("#pesan").scrollIntoView({ behavior: "smooth", block: "start" });
+    const v = C.villas.find((x) => x.id === id);
+    if (v) showUxToast(`${v.name} dipilih — silakan lengkapi jadwal menginap Anda`);
     setTimeout(() => {
       void field.offsetWidth;
       field.classList.add("flash");
@@ -409,29 +628,169 @@ function start(C) {
   const fmtDate = (s) => parseISO(s).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   function buildForm() {
+    const fVilla = $("#fVilla");
+    const fGuests = $("#fGuests");
+    const fPurpose = $("#fPurpose");
+    const purposeChips = $("#purposeChips");
+
     const opts = [
-      ...C.villas.map((v) => ({ value: v.id, label: `${v.name} (${v.capacity})` })),
-      { value: "rekomendasi", label: "Belum yakin / minta rekomendasi" },
+      ...C.villas.map((v) => ({ value: v.id, label: `${v.name} (${v.capacity} · ${v.bedrooms} kamar)` })),
+      { value: "rekomendasi", label: "Belum yakin / minta rekomendasi admin" },
     ];
-    $("#fVilla").innerHTML =
+    fVilla.innerHTML =
       `<option value="" disabled selected>Pilih unit villa…</option>` +
       opts.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("");
 
-    $("#fPurpose").innerHTML =
-      `<option value="" disabled selected>Pilih keperluan…</option>` +
-      C.purposes.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+    // Render pil interaktif keperluan (default aktifkan pilihan pertama agar praktis)
+    const purposes = C.purposes && C.purposes.length ? C.purposes : ["Keluarga"];
+    fPurpose.value = purposes[0];
+    if (purposeChips) {
+      purposeChips.innerHTML = purposes.map((p, idx) => `
+        <button type="button" class="purpose-chip ${idx === 0 ? "active" : ""}" data-purpose="${esc(p)}" role="radio" aria-checked="${idx === 0}">
+          ${esc(p)}
+        </button>
+      `).join("");
+      purposeChips.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-purpose]");
+        if (!b) return;
+        fPurpose.value = b.dataset.purpose;
+        $$(".purpose-chip", purposeChips).forEach((el) => {
+          const on = el === b;
+          el.classList.toggle("active", on);
+          el.setAttribute("aria-checked", String(on));
+        });
+        b.closest(".field").classList.remove("invalid");
+      });
+    }
 
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
     fIn.min = toISO(today);
     const tmr = new Date(today); tmr.setDate(tmr.getDate() + 1);
     fOut.min = toISO(tmr);
+
+    // Evaluasi ringkasan lama menginap + deteksi akhir pekan
+    function updateStaySummary() {
+      const box = $("#staySummary");
+      if (!box) return;
+      if (!fIn.value || !fOut.value || fOut.value <= fIn.value) {
+        box.hidden = true;
+        return;
+      }
+      const d1 = parseISO(fIn.value);
+      const d2 = parseISO(fOut.value);
+      const nights = Math.round((d2 - d1) / 86400000);
+      let hasWeekend = false;
+      for (let i = 0; i < nights; i++) {
+        const cur = new Date(d1); cur.setDate(cur.getDate() + i);
+        const day = cur.getDay(); // Jumat (5) atau Sabtu (6) malam
+        if (day === 5 || day === 6) { hasWeekend = true; break; }
+      }
+      const shortFmt = (d) => d.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" });
+      box.innerHTML = `
+        <span>${icon("calendar")} <strong>${nights} Malam</strong> · ${esc(shortFmt(d1))} → ${esc(shortFmt(d2))}</span>
+        <span class="stay-rate-tag">${hasWeekend ? "Tarif Akhir Pekan" : "Tarif Weekday"}</span>
+      `;
+      box.hidden = false;
+    }
+
+    // Evaluasi kecocokan kapasitas tamu dengan unit villa yang dipilih
+    function updateCapacityAdvisor() {
+      const meta = $("#villaQuickMeta");
+      const adv = $("#capacityAdvisor");
+      const val = fVilla.value;
+      const guests = Number(fGuests.value) || 0;
+      const chosen = C.villas.find((x) => x.id === val);
+
+      if (meta) {
+        if (chosen) {
+          meta.innerHTML = `${icon("pin")} ${esc(chosen.area)} · <strong>${esc(chosen.capacity)}</strong> · ${chosen.bedrooms} kamar tidur`;
+          meta.hidden = false;
+        } else {
+          meta.hidden = true;
+        }
+      }
+      if (!adv) return;
+      if (!chosen || guests < 1) { adv.hidden = true; return; }
+
+      const { max } = parseCapRange(chosen.capacity);
+      if (guests > max) {
+        const better = C.villas
+          .map((v) => ({ v, r: parseCapRange(v.capacity) }))
+          .filter((x) => x.r.max >= guests)
+          .sort((a, b) => a.r.max - b.r.max)[0];
+        if (better && better.v.id !== chosen.id) {
+          adv.innerHTML = `
+            <span>Untuk <strong>±${guests} orang</strong>, kapasitas ${esc(chosen.name)} (${esc(chosen.capacity)}) mungkin kurang leluasa.</span>
+            <button type="button" class="advisor-switch" data-switch-villa="${esc(better.v.id)}">Ganti ke ${esc(better.v.name)} (${esc(better.v.capacity)})</button>
+          `;
+        } else {
+          adv.innerHTML = `<span>Jumlah <strong>±${guests} orang</strong> melebihi kapasitas standar ${esc(chosen.name)} (${esc(chosen.capacity)}). Admin WA kami dapat membantu memberi solusi terbaik.</span>`;
+        }
+        adv.hidden = false;
+      } else {
+        adv.hidden = true;
+      }
+    }
+
+    if ($("#capacityAdvisor")) {
+      $("#capacityAdvisor").addEventListener("click", (e) => {
+        const sw = e.target.closest("[data-switch-villa]");
+        if (!sw) return;
+        fVilla.value = sw.dataset.switchVilla;
+        updateCapacityAdvisor();
+        showUxToast(`Unit diganti ke ${villaLabel(fVilla.value)}`);
+      });
+    }
+
+    // Pintasan pilih tanggal cepat (Besok / Akhir Pekan Ini)
+    $$("[data-date-preset]", form).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const start = new Date(today);
+        let nights = 1;
+        if (btn.dataset.datePreset === "tomorrow") {
+          start.setDate(start.getDate() + 1);
+          nights = 1;
+        } else if (btn.dataset.datePreset === "weekend") {
+          const day = start.getDay(); // 5 = Jumat, 6 = Sabtu
+          const diffToFri = (5 - day + 7) % 7;
+          start.setDate(start.getDate() + (diffToFri === 0 && new Date().getHours() >= 15 ? 7 : diffToFri));
+          nights = 2; // Jumat -> Minggu
+        }
+        const end = new Date(start);
+        end.setDate(end.getDate() + nights);
+        fIn.value = toISO(start);
+        const minOut = new Date(start); minOut.setDate(minOut.getDate() + 1);
+        fOut.min = toISO(minOut);
+        fOut.value = toISO(end);
+        $$("[data-date-preset]", form).forEach((b) => b.classList.toggle("active", b === btn));
+        updateStaySummary();
+      });
+    });
+
+    // Stepper jumlah tamu [ - ] [ + ]
+    const stepGuest = (delta) => {
+      const cur = Math.max(1, Math.min(100, (Number(fGuests.value) || 8) + delta));
+      fGuests.value = String(cur);
+      updateCapacityAdvisor();
+    };
+    if ($("#guestMinus")) $("#guestMinus").addEventListener("click", () => stepGuest(-1));
+    if ($("#guestPlus")) $("#guestPlus").addEventListener("click", () => stepGuest(1));
 
     fIn.addEventListener("change", () => {
       if (!fIn.value) return;
       const next = parseISO(fIn.value); next.setDate(next.getDate() + 1);
       fOut.min = toISO(next);
       if (!fOut.value || fOut.value <= fIn.value) fOut.value = toISO(next);
+      $$("[data-date-preset]", form).forEach((b) => b.classList.remove("active"));
+      updateStaySummary();
     });
+    fOut.addEventListener("change", () => {
+      $$("[data-date-preset]", form).forEach((b) => b.classList.remove("active"));
+      updateStaySummary();
+    });
+    fVilla.addEventListener("change", updateCapacityAdvisor);
+    fGuests.addEventListener("input", updateCapacityAdvisor);
 
     form.addEventListener("input", (e) => {
       const f = e.target.closest(".field");
@@ -530,7 +889,7 @@ function start(C) {
     const heroEl = $("#hero");
     const onScroll = () => {
       const isGlass = document.body.classList.contains("glass");
-      const threshold = isGlass && heroEl ? Math.max(40, heroEl.offsetHeight - 96) : 8;
+      const threshold = isGlass && heroEl ? Math.max(40, heroEl.offsetHeight - 135) : 8;
       header.classList.toggle("scrolled", window.scrollY > threshold);
     };
     window.__syncHeaderScroll = onScroll;
@@ -539,16 +898,15 @@ function start(C) {
   }
 
   /* ---------------------------------------------------------------------
-     REVEAL ON SCROLL + UX ANIMATIONS + LIQUID GLASS SPRING PHYSICS
+     60FPS REVEAL + TACTILE FEEDBACK (STATIC & LIQUID GLASS)
      --------------------------------------------------------------------- */
   function initReveal() {
     $$(".section-head, .booking-form, .booking-info").forEach((el) => el.classList.add("reveal"));
-    // Pasang jeda berurutan (stagger) pada grup kartu agar muncul mengalir lembut
     [".villa-grid", ".features", ".testi-grid", ".faq-list", ".locations"].forEach((sel) => {
       const box = $(sel);
       if (!box) return;
       Array.from(box.children).forEach((child, idx) => {
-        child.style.setProperty("--stagger", `${Math.min(idx, 5) * 85}ms`);
+        child.style.setProperty("--stagger", `${Math.min(idx, 4) * 42}ms`);
       });
     });
 
@@ -558,11 +916,14 @@ function start(C) {
       entries.forEach((en) => {
         if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
       });
-    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+    }, { threshold: 0.04, rootMargin: "0px 0px 45px 0px" });
     els.forEach((el) => io.observe(el));
   }
 
   function initUxEnhancements() {
+    // Aktifkan respons :active instan tanpa delay 300ms di iOS Safari
+    document.addEventListener("touchstart", () => {}, { passive: true });
+
     const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const header = $(".site-header");
 
@@ -574,7 +935,7 @@ function start(C) {
       header.appendChild(prog);
     }
 
-    // 2. Parallax halus foto Hero + update progres baca
+    // 2. Parallax halus foto Hero + update progres baca (GPU translate3d)
     const heroBg = $("#heroBg");
     let ticking = false;
     const updateScrollFx = () => {
@@ -582,8 +943,8 @@ function start(C) {
       const y = window.scrollY || 0;
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       if (prog) prog.style.transform = `scaleX(${Math.min(1, Math.max(0, y / max))})`;
-      if (!reduceMotion && heroBg && y < window.innerHeight * 1.2) {
-        heroBg.style.transform = `translate3d(0, ${(y * 0.18).toFixed(1)}px, 0) scale(1.04)`;
+      if (!reduceMotion && heroBg && y < window.innerHeight * 1.15) {
+        heroBg.style.transform = `translate3d(0, ${(y * 0.14).toFixed(1)}px, 0) scale(1.03)`;
       }
     };
     window.addEventListener("scroll", () => {
@@ -600,35 +961,44 @@ function start(C) {
           const id = "#" + en.target.id;
           navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === id));
         });
-      }, { rootMargin: "-38% 0px -52% 0px" });
+      }, { rootMargin: "-35% 0px -55% 0px" });
       $$("main section[id]").forEach((sec) => secObserver.observe(sec));
     }
 
-    // 4. Fisika Optik & Sentuh iOS 26 Liquid Glass (Desktop Mouse + Mobile Touch)
     if (reduceMotion) return;
-    const GLASS_TARGETS = ".btn, .wa-float, .modal-close, .gallery-nav, .nav-toggle";
 
-    const applyGlassCoords = (btn, clientX, clientY, magnetic = true) => {
-      const r = btn.getBoundingClientRect();
+    // 4. Instant Tactile Physics untuk STATIC maupun LIQUID GLASS (60fps RAF-throttled)
+    const INTERACTIVE = ".btn, .wa-float, .modal-close, .gallery-nav, .nav-toggle, .filter-pill, .purpose-chip, .preset-chip, .stepper-btn, .card-icon-pill";
+    let glassRaf = 0;
+
+    const applyPointerCoords = (el, clientX, clientY, magnetic = true) => {
+      const r = el.getBoundingClientRect();
       if (!r.width || !r.height) return;
       const px = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
       const py = Math.max(0, Math.min(100, ((clientY - r.top) / r.height) * 100));
       const dx = px - 50;
       const dy = py - 50;
-      const angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 90);
-      btn.style.setProperty("--gx", `${px.toFixed(1)}%`);
-      btn.style.setProperty("--gy", `${py.toFixed(1)}%`);
-      btn.style.setProperty("--g-angle", `${angle}deg`);
-      if (magnetic) {
-        btn.style.setProperty("--mx", `${((dx / 50) * 4).toFixed(2)}px`);
-        btn.style.setProperty("--my", `${((dy / 50) * 2.8).toFixed(2)}px`);
+      el.style.setProperty("--gx", `${px.toFixed(1)}%`);
+      el.style.setProperty("--gy", `${py.toFixed(1)}%`);
+      if (document.body.classList.contains("glass")) {
+        const angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 90);
+        el.style.setProperty("--g-angle", `${angle}deg`);
+        if (magnetic) {
+          el.style.setProperty("--mx", `${((dx / 50) * 3.2).toFixed(2)}px`);
+          el.style.setProperty("--my", `${((dy / 50) * 2.2).toFixed(2)}px`);
+        }
       }
     };
 
     document.addEventListener("pointermove", (e) => {
-      if (!document.body.classList.contains("glass")) return;
+      if (e.pointerType === "touch") return; // hemat baterai & GPU di layar sentuh saat scroll
       const btn = e.target.closest(".btn");
-      if (btn) applyGlassCoords(btn, e.clientX, e.clientY, true);
+      if (!btn || glassRaf) return;
+      const cx = e.clientX, cy = e.clientY;
+      glassRaf = requestAnimationFrame(() => {
+        glassRaf = 0;
+        applyPointerCoords(btn, cx, cy, true);
+      });
     }, { passive: true });
 
     document.addEventListener("pointerout", (e) => {
@@ -642,16 +1012,15 @@ function start(C) {
       btn.classList.remove("is-pressing");
     }, { passive: true });
 
-    // Sentuh HP & Klik Desktop: kaca menyala (bloom) tepat di ujung jari + mengembang kenyal
+    // Respons tekan instan (<16ms) baik untuk Static maupun Liquid Glass!
     document.addEventListener("pointerdown", (e) => {
-      if (!document.body.classList.contains("glass")) return;
-      const el = e.target.closest(GLASS_TARGETS);
+      const el = e.target.closest(INTERACTIVE);
       if (!el || el.disabled) return;
-      el.classList.remove("glass-pop");
+      el.classList.remove("glass-pop", "static-pop");
       el.classList.add("is-pressing");
 
       if (el.classList.contains("btn")) {
-        applyGlassCoords(el, e.clientX, e.clientY, e.pointerType !== "touch");
+        applyPointerCoords(el, e.clientX, e.clientY, false);
         const r = el.getBoundingClientRect();
         const rip = document.createElement("span");
         rip.className = "glass-ripple";
@@ -660,25 +1029,25 @@ function start(C) {
         el.appendChild(rip);
         rip.addEventListener("animationend", () => rip.remove(), { once: true });
       }
-    });
+    }, { passive: true });
 
-    const releaseSpring = (e) => {
-      if (!document.body.classList.contains("glass")) return;
-      const el = (e.target && e.target.closest && e.target.closest(GLASS_TARGETS)) || $(".is-pressing");
+    const releasePress = (e) => {
+      const el = (e.target && e.target.closest && e.target.closest(INTERACTIVE)) || $(".is-pressing");
       if (!el) return;
-      el.classList.remove("is-pressing", "glass-pop");
+      el.classList.remove("is-pressing", "glass-pop", "static-pop");
       void el.offsetWidth;
-      el.classList.add("glass-pop");
+      const popClass = document.body.classList.contains("glass") ? "glass-pop" : "static-pop";
+      el.classList.add(popClass);
       el.addEventListener("animationend", () => {
-        el.classList.remove("glass-pop");
-        if (el.classList.contains("btn") && e.pointerType === "touch") {
+        el.classList.remove(popClass);
+        if (el.classList.contains("btn")) {
           el.style.setProperty("--mx", "0px");
           el.style.setProperty("--my", "0px");
         }
       }, { once: true });
     };
-    document.addEventListener("pointerup", releaseSpring);
-    document.addEventListener("pointercancel", releaseSpring);
+    document.addEventListener("pointerup", releasePress, { passive: true });
+    document.addEventListener("pointercancel", releasePress, { passive: true });
   }
 
   /* ---------------------------------------------------------------------
@@ -735,6 +1104,55 @@ function start(C) {
   }
   window.__applyAppearance = applyAppearance;
 
+  function initSmartDockAndDeepLink() {
+    const dock = $("#mobileDock");
+    const heroSec = $("#hero");
+    const bookSec = $("#pesan");
+
+    if (dock) {
+      let heroVisible = true;
+      let bookVisible = false;
+      let scrollingDownFast = false;
+      let lastY = window.scrollY || 0;
+      let idleTimer;
+
+      const syncDock = () => {
+        const show = !heroVisible && !bookVisible && modal.hidden && !scrollingDownFast;
+        dock.classList.toggle("visible", show);
+      };
+      if ("IntersectionObserver" in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (en.target === heroSec) heroVisible = en.isIntersecting;
+            if (en.target === bookSec) bookVisible = en.isIntersecting;
+          });
+          syncDock();
+        }, { threshold: 0.14 });
+        if (heroSec) obs.observe(heroSec);
+        if (bookSec) obs.observe(bookSec);
+      }
+      window.addEventListener("scroll", () => {
+        const y = window.scrollY || 0;
+        const dy = y - lastY;
+        lastY = y;
+        if (dy > 16) { scrollingDownFast = true; syncDock(); }
+        else if (dy < -8) { scrollingDownFast = false; syncDock(); }
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => { scrollingDownFast = false; syncDock(); }, 320);
+      }, { passive: true });
+    }
+
+    // Deep-link: jika pengunjung membuka link #villa-1 s/d #villa-4 dari grup WA keluarga
+    const openFromHash = () => {
+      const h = (window.location.hash || "").slice(1);
+      if (C.villas.some((v) => v.id === h)) {
+        setTimeout(() => openModal(h, null, 0), 180);
+      }
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+  }
+
   applyAppearance(C.appearance);
   hydrateIcons();
   fillStaticAndContent();
@@ -744,5 +1162,6 @@ function start(C) {
   initNav();
   initReveal();
   initUxEnhancements();
+  initSmartDockAndDeepLink();
 }
 })();
