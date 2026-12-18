@@ -5,7 +5,7 @@
    4 unit villa berdiri sendiri-sendiri (masing-masing punya lokasi & Maps).
    ========================================================================= */
 
-window.VILLA_CONFIG = {
+(typeof window !== "undefined" ? window : globalThis).VILLA_CONFIG = {
   brand: {
     name: "Villa Talenta",
     tagline: "Batu, Jawa Timur",

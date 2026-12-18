@@ -1,3 +1,4 @@
 data/
 assets/uploads/
 node_modules/
+.wrangler/

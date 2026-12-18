@@ -1,0 +1,28 @@
+{
+  // Konfigurasi Deploy Cloudflare Workers + KV (Gratis & Online 24 Jam)
+  // Cara deploy: jalankan  npx wrangler deploy
+  "name": "villa-talenta",
+  "main": "worker.js",
+  "compatibility_date": "2025-10-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/assets/uploads/*",
+      "/admin",
+      "/admin/*",
+      "/robots.txt",
+      "/healthz"
+    ]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "VILLA_KV"
+    }
+  ],
+  "vars": {
+    "ADMIN_USER": "admin"
+  }
+}

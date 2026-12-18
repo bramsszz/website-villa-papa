@@ -1,0 +1,15 @@
+data/
+assets/uploads/
+.wrangler/
+.git/
+node_modules/
+worker.js
+server.js
+wrangler.jsonc
+package.json
+package-lock.json
+ecosystem.config.cjs
+*.bat
+*.md
+.gitignore
+.assetsignore
