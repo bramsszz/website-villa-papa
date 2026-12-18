@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dashboard Admin — Villa Talenta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+
+  <!-- ================= LAYAR LOGIN ================= -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="brand-mark">
+        <span class="brand-main">VILLA TALENTA</span>
+        <span class="brand-sub">PANEL PENGELOLA</span>
+      </div>
+      <h1>Masuk ke Dashboard</h1>
+      <p class="muted">Dilindungi enkripsi kata sandi scrypt, sesi aman HttpOnly, dan proteksi brute-force.</p>
+
+      <form id="loginForm" autocomplete="on" novalidate>
+        <div class="field">
+          <label for="lUser">Username</label>
+          <input type="text" id="lUser" name="username" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="lPass">Password</label>
+          <input type="password" id="lPass" name="password" autocomplete="current-password" required />
+        </div>
+        <p class="alert alert-err" id="loginErr" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Masuk</button>
+      </form>
+      <a href="/" class="back-link">← Kembali ke halaman utama</a>
+    </div>
+  </div>
+
+  <!-- ================= SHELL DASHBOARD ================= -->
+  <div class="app-shell" id="appShell" hidden>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-main">VILLA TALENTA</span>
+        <span class="brand-sub">Admin Panel</span>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <div class="nav-group-label">Operasional</div>
+        <button type="button" class="nav-item active" data-tab="overview">
+          <span class="nav-dot"></span> Beranda &amp; Pesanan WA
+          <span class="nav-pill" id="newLeadsBadge" hidden>0</span>
+        </button>
+
+        <div class="nav-group-label">Tampilan Website</div>
+        <button type="button" class="nav-item" data-tab="appearance">
+          <span class="nav-dot"></span> Tema &amp; Gaya Tombol
+        </button>
+        <button type="button" class="nav-item" data-tab="layout">
+          <span class="nav-dot"></span> Tata Letak &amp; Urutan
+        </button>
+
+        <div class="nav-group-label">Isi &amp; Data Villa</div>
+        <button type="button" class="nav-item" data-tab="content">
+          <span class="nav-dot"></span> Teks Halaman &amp; Promo
+        </button>
+        <button type="button" class="nav-item" data-tab="villas">
+          <span class="nav-dot"></span> Data 4 Unit Villa
+        </button>
+        <button type="button" class="nav-item" data-tab="general">
+          <span class="nav-dot"></span> Kontak, Foto &amp; Maps
+        </button>
+
+        <div class="nav-group-label">Sistem</div>
+        <button type="button" class="nav-item" data-tab="media">
+          <span class="nav-dot"></span> Manajer Foto &amp; Backup
+        </button>
+        <button type="button" class="nav-item" data-tab="security">
+          <span class="nav-dot"></span> Keamanan &amp; Akun
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="user-badge">Login sebagai <strong id="adminUserLabel">admin</strong></div>
+        <div class="sidebar-actions">
+          <a href="/" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Buka Website ↗</a>
+          <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">Keluar</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <h2 id="tabTitle">Beranda &amp; Pesanan WA</h2>
+          <p class="muted" id="tabDesc">Pantau statistik minat pengunjung dan rekap calon tamu yang mengisi formulir WhatsApp.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="conn-pill online" id="connPill" title="Status koneksi ke server Node.js">● Server Aktif</span>
+          <span class="dirty-badge" id="dirtyBadge" hidden>Belum disimpan</span>
+          <button type="button" class="btn btn-outline btn-sm" id="togglePreviewBtn">Sembunyikan Pratinjau</button>
+          <button type="button" class="btn btn-primary" id="saveBtn">Simpan Perubahan</button>
+        </div>
+      </header>
+
+      <div class="content-split" id="contentSplit">
+        <!-- Editor Pane -->
+        <div class="editor-pane">
+
+          <!-- TAB 0: BERANDA & REKAP PESANAN WA -->
+          <section class="tab-pane" data-pane="overview">
+            <div class="kpi-grid" id="kpiGrid">
+              <div class="kpi-card">
+                <span class="kpi-label">Total Klik WhatsApp</span>
+                <strong class="kpi-val" id="kpiClicks">0</strong>
+                <small class="muted">Seluruh tombol &amp; form WA</small>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Pengisi Formulir WA</span>
+                <strong class="kpi-val" id="kpiLeads">0</strong>
+                <small class="muted"><span id="kpiNewLeads">0</span> status belum dihubungi</small>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Villa Paling Diminati</span>
+                <strong class="kpi-val kpi-text" id="kpiTopVilla">—</strong>
+                <small class="muted" id="kpiTopCount">Berdasarkan klik tamu</small>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3>Statistik Minat per Unit Villa</h3>
+                  <p class="card-desc" style="margin:0">Jumlah klik tombol Cek Harga &amp; pilihan unit oleh pengunjung (klik dari dalam pratinjau admin tidak dihitung).</p>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-outline btn-sm" id="refreshStatsBtn">Segarkan</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="resetClicksBtn">Reset Angka</button>
+                </div>
+              </div>
+              <div class="bar-chart" id="clickChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3>Rekap Calon Tamu (Formulir Pemesanan WA)</h3>
+                  <p class="card-desc" style="margin:0">Otomatis tercatat setiap ada calon tamu menekan tombol Pesan via WhatsApp di website.</p>
+                </div>
+                <div class="row-actions">
+                  <select id="leadFilter" class="compact-select">
+                    <option value="all">Semua Status</option>
+                    <option value="baru">Baru</option>
+                    <option value="dihubungi">Dihubungi</option>
+                    <option value="deal">Deal / DP</option>
+                    <option value="batal">Batal</option>
+                  </select>
+                  <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">Unduh CSV</button>
+                </div>
+              </div>
+              <div id="leadsContainer"></div>
+            </div>
+          </section>
+
+          <!-- TAB 1: TEMA & GAYA TOMBOL -->
+          <section class="tab-pane" data-pane="appearance" hidden>
+            <div class="card">
+              <h3>Gaya Tombol &amp; Interaksi</h3>
+              <p class="card-desc">Pilih tampilan tombol di seluruh website: warna solid klasik atau efek kaca cair transparan (Liquid Glass).</p>
+              <div class="style-choices">
+                <label class="style-choice">
+                  <input type="radio" name="buttonStyle" value="solid" />
+                  <div class="choice-box">
+                    <div class="demo-stage demo-solid">
+                      <span class="demo-pill solid-pill">Pesan via WA</span>
+                    </div>
+                    <strong>Statis (Warna Solid)</strong>
+                    <small>Tegas, klasik, hangat dengan warna aksen solid.</small>
+                  </div>
+                </label>
+                <label class="style-choice">
+                  <input type="radio" name="buttonStyle" value="glass" />
+                  <div class="choice-box">
+                    <div class="demo-stage demo-glass">
+                      <span class="demo-pill glass-pill">Pesan via WA</span>
+                    </div>
+                    <strong>Liquid Glass</strong>
+                    <small>Efek kaca blur berkilau dengan bias cahaya halus ala iOS modern.</small>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Preset Tema Siap Pakai</h3>
+              <p class="card-desc">Klik salah satu preset untuk langsung menerapkan kombinasi warna harmonis, atau racik sendiri di bawah.</p>
+              <div class="preset-grid" id="presetGrid"></div>
+            </div>
+
+            <div class="card">
+              <h3>Kustomisasi Warna Bebas</h3>
+              <div class="color-grid">
+                <div class="color-field">
+                  <label for="cBg">Latar Utama (60%)</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="cBg" data-color="bg" />
+                    <input type="text" data-color-hex="bg" maxlength="7" />
+                  </div>
+                </div>
+                <div class="color-field">
+                  <label for="cSand">Latar Kartu / Seksi (30%)</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="cSand" data-color="sand" />
+                    <input type="text" data-color-hex="sand" maxlength="7" />
+                  </div>
+                </div>
+                <div class="color-field">
+                  <label for="cInk">Teks Utama</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="cInk" data-color="ink" />
+                    <input type="text" data-color-hex="ink" maxlength="7" />
+                  </div>
+                </div>
+                <div class="color-field">
+                  <label for="cBronze">Aksen &amp; Tombol (10%)</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="cBronze" data-color="bronze" />
+                    <input type="text" data-color-hex="bronze" maxlength="7" />
+                  </div>
+                </div>
+                <div class="color-field">
+                  <label for="cDark">Banner Promo &amp; Footer</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="cDark" data-color="dark" />
+                    <input type="text" data-color-hex="dark" maxlength="7" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Tipografi &amp; Sudut Kartu</h3>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="fSerif">Font Judul &amp; Logo (Serif)</label>
+                  <select id="fSerif">
+                    <option value="Playfair Display">Playfair Display (Elegan Klasik)</option>
+                    <option value="Cormorant Garamond">Cormorant Garamond (Editorial Mewah)</option>
+                    <option value="Lora">Lora (Hangat &amp; Bersahabat)</option>
+                    <option value="Libre Baskerville">Libre Baskerville (Tegas &amp; Dewasa)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="fSans">Font Teks Isi &amp; Form (Sans-Serif)</label>
+                  <select id="fSans">
+                    <option value="Plus Jakarta Sans">Plus Jakarta Sans (Modern Bersih)</option>
+                    <option value="Inter">Inter (Netral &amp; Tajam)</option>
+                    <option value="DM Sans">DM Sans (Geometris Ramah)</option>
+                    <option value="Poppins">Poppins (Bulat &amp; Santai)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>Kelengkungan Sudut (Border Radius)</label>
+                <div class="seg-group">
+                  <label><input type="radio" name="radius" value="sharp" /><span>Tegas (Sharp)</span></label>
+                  <label><input type="radio" name="radius" value="soft" /><span>Lembut (Default)</span></label>
+                  <label><input type="radio" name="radius" value="round" /><span>Membulat (Round)</span></label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: TATA LETAK & URUTAN -->
+          <section class="tab-pane" data-pane="layout" hidden>
+            <div class="card">
+              <h3>Gaya Tata Letak Section</h3>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Perataan Teks Hero</label>
+                  <div class="seg-group">
+                    <label><input type="radio" name="heroAlign" value="left" /><span>Rata Kiri</span></label>
+                    <label><input type="radio" name="heroAlign" value="center" /><span>Rata Tengah</span></label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Tampilan Katalog Desktop</label>
+                  <div class="seg-group">
+                    <label><input type="radio" name="catalogColumns" value="2" /><span>Grid 2×2</span></label>
+                    <label><input type="radio" name="catalogColumns" value="1" /><span>1 Kolom Lebar</span></label>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="rOverlay">Kegelapan Overlay Foto Hero (<span id="overlayVal">100%</span>)</label>
+                <input type="range" id="rOverlay" min="0.4" max="1.5" step="0.05" />
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Urutan &amp; Visibilitas Section Halaman</h3>
+              <p class="card-desc">Atur urutan tampil dari atas ke bawah atau sembunyikan section tertentu sementara waktu.</p>
+              <ul class="section-sorter" id="sectionSorter"></ul>
+            </div>
+          </section>
+
+          <!-- TAB 3: EDITOR TEKS HALAMAN & PROMO -->
+          <section class="tab-pane" data-pane="content" hidden>
+            <div class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3>Banner Pengumuman / Promo Paling Atas</h3>
+                  <p class="card-desc" style="margin:0">Cocok untuk mengabarkan diskon weekday, harga high season, atau pengumuman penting.</p>
+                </div>
+                <label class="switch-label">
+                  <input type="checkbox" id="prEnabled" />
+                  <span>Aktifkan Banner</span>
+                </label>
+              </div>
+              <div class="grid-3" style="margin-top:12px">
+                <div class="field">
+                  <label for="prBadge">Label Badge</label>
+                  <input type="text" id="prBadge" placeholder="Promo Weekday" />
+                </div>
+                <div class="field" style="grid-column: span 2">
+                  <label for="prCta">Teks Link Klik WA</label>
+                  <input type="text" id="prCta" placeholder="Tanya Promo" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="prText">Isi Teks Pengumuman</label>
+                <input type="text" id="prText" />
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Teks Hero Utama (Bagian Atas Halaman)</h3>
+              <div class="field">
+                <label for="hEye">Teks Kecil di Atas Judul (Eyebrow)</label>
+                <input type="text" id="hEye" />
+              </div>
+              <div class="field">
+                <label for="hHead">Judul Utama Besar (Headline)</label>
+                <input type="text" id="hHead" />
+              </div>
+              <div class="field">
+                <label for="hSub">Sub-Judul Penjelas</label>
+                <textarea id="hSub"></textarea>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="hBtn1">Teks Tombol Utama</label>
+                  <input type="text" id="hBtn1" />
+                </div>
+                <div class="field">
+                  <label for="hBtn2">Teks Tombol Kedua</label>
+                  <input type="text" id="hBtn2" />
+                </div>
+              </div>
+              <label style="font-weight:600;font-size:.82rem;display:block;margin-bottom:6px">3 Angka Highlight di Bawah Tombol Hero</label>
+              <div class="mini-list" id="heroFactsEditor"></div>
+            </div>
+
+            <div class="card">
+              <h3>4 Poin Keunggulan ("Kenapa Villa Talenta?")</h3>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="ftTitle">Judul Section Keunggulan</label>
+                  <input type="text" id="ftTitle" />
+                </div>
+                <div class="field">
+                  <label for="ftLead">Sub-Judul Section</label>
+                  <input type="text" id="ftLead" />
+                </div>
+              </div>
+              <div id="featuresEditor" class="stack-cards"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3>Ulasan Tamu (Testimonials)</h3>
+                  <p class="card-desc" style="margin:0">Tampilkan pengalaman nyata keluarga/rombongan yang pernah menginap.</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="addTestiBtn">+ Tambah Ulasan</button>
+              </div>
+              <div class="grid-2" style="margin-top:12px">
+                <div class="field">
+                  <label for="tsTitle">Judul Section Ulasan</label>
+                  <input type="text" id="tsTitle" />
+                </div>
+                <div class="field">
+                  <label for="tsLead">Sub-Judul Ulasan</label>
+                  <input type="text" id="tsLead" />
+                </div>
+              </div>
+              <div id="testiEditor" class="stack-cards"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3>FAQ &amp; Tata Tertib Menginap</h3>
+                  <p class="card-desc" style="margin:0">Jawab pertanyaan umum tamu sebelum mereka menanyakannya di WhatsApp.</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="addFaqBtn">+ Tambah Tanya Jawab</button>
+              </div>
+              <div class="grid-2" style="margin-top:12px">
+                <div class="field">
+                  <label for="fqTitle">Judul Section FAQ</label>
+                  <input type="text" id="fqTitle" />
+                </div>
+                <div class="field">
+                  <label for="fqLead">Sub-Judul FAQ</label>
+                  <input type="text" id="fqLead" />
+                </div>
+              </div>
+              <div id="faqEditor" class="stack-cards"></div>
+            </div>
+          </section>
+
+          <!-- TAB 4: DATA 4 UNIT VILLA -->
+          <section class="tab-pane" data-pane="villas" hidden>
+            <p class="muted" style="margin-bottom:12px">Keempat unit villa berdiri sendiri-sendiri secara privat. Pilih tab unit di bawah untuk mengedit detailnya.</p>
+            <div class="villa-tabs" id="villaTabs"></div>
+            <div id="villaEditor"></div>
+          </section>
+
+          <!-- TAB 5: KONTAK, FOTO & MAPS -->
+          <section class="tab-pane" data-pane="general" hidden>
+            <div class="card">
+              <h3>Identitas &amp; Kontak Pemesanan</h3>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="gWa">Nomor WhatsApp Admin (format 628…)</label>
+                  <input type="text" id="gWa" placeholder="6281234567890" />
+                </div>
+                <div class="field">
+                  <label for="gWaDisp">Tampilan Nomor WA di Footer</label>
+                  <input type="text" id="gWaDisp" placeholder="+62 812-3456-7890" />
+                </div>
+                <div class="field">
+                  <label for="gEmail">Email</label>
+                  <input type="email" id="gEmail" />
+                </div>
+                <div class="field">
+                  <label for="gTagline">Sub-teks Logo</label>
+                  <input type="text" id="gTagline" />
+                </div>
+                <div class="field">
+                  <label for="gIn">Jam Check-in</label>
+                  <input type="text" id="gIn" />
+                </div>
+                <div class="field">
+                  <label for="gOut">Jam Check-out</label>
+                  <input type="text" id="gOut" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="gPriceNote">Keterangan Sistem Harga</label>
+                <input type="text" id="gPriceNote" />
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Link Google Maps Masing-Masing Unit</h3>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="m1">Maps Villa Talenta 1</label>
+                  <input type="url" id="m1" />
+                </div>
+                <div class="field">
+                  <label for="m2">Maps Villa Talenta 2</label>
+                  <input type="url" id="m2" />
+                </div>
+                <div class="field">
+                  <label for="m3">Maps Villa Talenta 3</label>
+                  <input type="url" id="m3" />
+                </div>
+                <div class="field">
+                  <label for="m4">Maps Villa Talenta 4</label>
+                  <input type="url" id="m4" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Foto Utama Halaman</h3>
+              <p class="card-desc">Tempel URL gambar atau unggah foto langsung dari perangkat Anda (JPG/PNG/WebP, maks 5 MB).</p>
+              <div class="field">
+                <label for="imgHero">Foto Background Hero</label>
+                <div class="upload-row">
+                  <input type="text" id="imgHero" />
+                  <label class="btn btn-outline btn-sm upload-btn">Unggah<input type="file" accept="image/jpeg,image/png,image/webp" data-upload-target="imgHero" hidden /></label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="imgBook">Foto Pendamping Form Pemesanan</label>
+                <div class="upload-row">
+                  <input type="text" id="imgBook" />
+                  <label class="btn btn-outline btn-sm upload-btn">Unggah<input type="file" accept="image/jpeg,image/png,image/webp" data-upload-target="imgBook" hidden /></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Media Sosial &amp; Pilihan Keperluan Form</h3>
+              <div class="grid-3" id="socialInputs"></div>
+              <div class="field" style="margin-top:14px">
+                <label for="gPurposes">Pilihan Dropdown "Keperluan" (pisahkan dengan koma)</label>
+                <input type="text" id="gPurposes" placeholder="Keluarga, Gathering Kantor, Acara Sekolah" />
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 6: MANAJER FOTO & BACKUP -->
+          <section class="tab-pane" data-pane="media" hidden>
+            <div class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3>Backup &amp; Pulihkan Data Website (1-Klik)</h3>
+                  <p class="card-desc" style="margin:0">Simpan salinan seluruh pengaturan tema, teks, dan data villa ke komputer Anda atau pulihkan kapan saja.</p>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-primary btn-sm" id="downloadBackupBtn">Unduh Backup (.json)</button>
+                  <label class="btn btn-outline btn-sm upload-btn">
+                    Pulihkan dari File…
+                    <input type="file" id="restoreFileInput" accept="application/json,.json" hidden />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head-row">
+                <div>
+                  <h3>Koleksi Foto yang Diunggah</h3>
+                  <p class="card-desc" style="margin:0">Kelola foto-foto lokal di <code>assets/uploads/</code>. Salin alamat foto untuk dipasang ke unit villa atau hapus foto yang tidak terpakai.</p>
+                </div>
+                <div class="row-actions">
+                  <label class="btn btn-primary btn-sm upload-btn">
+                    + Unggah Foto Baru
+                    <input type="file" id="mediaUploadInput" accept="image/jpeg,image/png,image/webp" multiple hidden />
+                  </label>
+                  <button type="button" class="btn btn-outline btn-sm" id="refreshMediaBtn">Segarkan</button>
+                </div>
+              </div>
+              <div class="media-grid" id="mediaGrid"></div>
+            </div>
+          </section>
+
+          <!-- TAB 7: KEAMANAN & AKUN -->
+          <section class="tab-pane" data-pane="security" hidden>
+            <div class="card">
+              <h3>Ganti Password Admin</h3>
+              <p class="card-desc">Minimal 10 karakter kombinasi huruf dan angka. Mengganti password otomatis mengeluarkan sesi di perangkat lain.</p>
+              <form id="pwForm" class="narrow-form" novalidate>
+                <div class="field">
+                  <label for="pwCur">Password Saat Ini</label>
+                  <input type="password" id="pwCur" autocomplete="current-password" required />
+                </div>
+                <div class="field">
+                  <label for="pwNew">Password Baru (min. 10 karakter, huruf + angka)</label>
+                  <input type="password" id="pwNew" autocomplete="new-password" required />
+                </div>
+                <div class="field">
+                  <label for="pwRep">Ulangi Password Baru</label>
+                  <input type="password" id="pwRep" autocomplete="new-password" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Perbarui Password</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>Perlindungan Keamanan Aktif</h3>
+              <ul class="sec-checklist">
+                <li><strong>Hashing scrypt + Salt Acak:</strong> Password tidak pernah disimpan dalam teks asli dan diverifikasi secara <em>constant-time</em>.</li>
+                <li><strong>Sesi HttpOnly &amp; SameSite=Strict:</strong> Cookie login aman dari pencurian skrip browser dan kedaluwarsa otomatis saat idle.</li>
+                <li><strong>Proteksi CSRF &amp; Origin Validation:</strong> Setiap perubahan data wajib menyertakan token CSRF rahasia dari domain yang sama.</li>
+                <li><strong>Brute-Force Lockout &amp; Rate Limiting:</strong> Percobaan login salah 5× otomatis mengunci IP selama 15 menit.</li>
+                <li><strong>CSP &amp; Verifikasi Magic Bytes Gambar:</strong> Mencegah injeksi skrip berbahaya (XSS) dan memvalidasi byte asli file unggahan.</li>
+              </ul>
+            </div>
+
+            <div class="card card-danger">
+              <h3>Kembalikan Pengaturan Awal</h3>
+              <p class="card-desc">Mengembalikan seluruh teks, data villa, tema, dan layout ke bawaan awal. Cadangan terakhir tetap tersimpan di <code>data/site.json.bak</code>.</p>
+              <button type="button" class="btn btn-danger" id="resetBtn">Reset Website ke Default</button>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Live Preview Pane (dengan skala proporsional Desktop 1280px asli!) -->
+        <aside class="preview-pane" id="previewPane">
+          <div class="preview-bar">
+            <span>Pratinjau Langsung <em id="previewResLabel">(1280px Desktop)</em></span>
+            <div class="preview-devices">
+              <button type="button" class="dev-btn active" data-dev="desktop">Desktop</button>
+              <button type="button" class="dev-btn" data-dev="mobile">Mobile</button>
+              <button type="button" class="dev-btn" id="reloadPreviewBtn" title="Muat ulang pratinjau">↻</button>
+            </div>
+          </div>
+          <div class="preview-stage" id="previewStage">
+            <div class="preview-viewport" id="previewViewport">
+              <iframe id="previewFrame" src="/" title="Pratinjau Website Villa Talenta"></iframe>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

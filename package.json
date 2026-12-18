@@ -1,0 +1,8 @@
+{
+  "name": "villa-talenta",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Landing page Villa Talenta + dashboard admin",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=16" }
+}
