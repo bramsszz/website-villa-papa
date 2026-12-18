@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,9 +8,12 @@
   <title>Dashboard Admin — Villa Talenta</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="/admin/admin.css" />
 </head>
+
 <body>
 
   <!-- ================= LAYAR LOGIN ================= -->
@@ -40,11 +44,16 @@
 
   <!-- ================= SHELL DASHBOARD ================= -->
   <div class="app-shell" id="appShell" hidden>
-    <!-- Sidebar -->
-    <aside class="sidebar">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <!-- Sidebar / Mobile Drawer -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi Admin">
       <div class="sidebar-brand">
-        <span class="brand-main">VILLA TALENTA</span>
-        <span class="brand-sub">Admin Panel</span>
+        <div class="sidebar-brand-text">
+          <span class="brand-main">VILLA TALENTA</span>
+          <span class="brand-sub">Admin Panel</span>
+        </div>
+        <button type="button" class="drawer-close" id="sidebarCloseBtn" aria-label="Tutup menu">×</button>
       </div>
 
       <nav class="side-nav" id="sideNav">
@@ -94,17 +103,36 @@
     <!-- Main Workspace -->
     <div class="workspace">
       <header class="topbar">
-        <div>
-          <h2 id="tabTitle">Beranda &amp; Pesanan WA</h2>
-          <p class="muted" id="tabDesc">Pantau statistik minat pengunjung dan rekap calon tamu yang mengisi formulir WhatsApp.</p>
+        <div class="topbar-head">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka menu navigasi"
+            aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="topbar-titles">
+            <h2 id="tabTitle">Beranda &amp; Pesanan WA</h2>
+            <p class="muted" id="tabDesc">Pantau statistik minat pengunjung dan rekap calon tamu yang mengisi formulir
+              WhatsApp.</p>
+          </div>
         </div>
         <div class="topbar-actions">
-          <span class="conn-pill online" id="connPill" title="Status koneksi ke server Node.js">● Server Aktif</span>
+
           <span class="dirty-badge" id="dirtyBadge" hidden>Belum disimpan</span>
           <button type="button" class="btn btn-outline btn-sm" id="togglePreviewBtn">Sembunyikan Pratinjau</button>
           <button type="button" class="btn btn-primary" id="saveBtn">Simpan Perubahan</button>
         </div>
       </header>
+
+      <!-- Tab Geser Cepat (khusus Mobile/Tablet) -->
+      <nav class="mobile-quick-tabs" id="mobileQuickTabs" aria-label="Pintasan menu mobile">
+        <button type="button" class="qtab active" data-tab="overview">Beranda</button>
+        <button type="button" class="qtab" data-tab="appearance">Tema &amp; Tombol</button>
+        <button type="button" class="qtab" data-tab="layout">Tata Letak</button>
+        <button type="button" class="qtab" data-tab="content">Teks &amp; Promo</button>
+        <button type="button" class="qtab" data-tab="villas">4 Unit Villa</button>
+        <button type="button" class="qtab" data-tab="general">Kontak &amp; Maps</button>
+        <button type="button" class="qtab" data-tab="media">Foto &amp; Backup</button>
+        <button type="button" class="qtab" data-tab="security">Keamanan</button>
+      </nav>
 
       <div class="content-split" id="contentSplit">
         <!-- Editor Pane -->
@@ -134,7 +162,8 @@
               <div class="card-head-row">
                 <div>
                   <h3>Statistik Minat per Unit Villa</h3>
-                  <p class="card-desc" style="margin:0">Jumlah klik tombol Cek Harga &amp; pilihan unit oleh pengunjung (klik dari dalam pratinjau admin tidak dihitung).</p>
+                  <p class="card-desc" style="margin:0">Jumlah klik tombol Cek Harga &amp; pilihan unit oleh pengunjung
+                    (klik dari dalam pratinjau admin tidak dihitung).</p>
                 </div>
                 <div class="row-actions">
                   <button type="button" class="btn btn-outline btn-sm" id="refreshStatsBtn">Segarkan</button>
@@ -148,7 +177,8 @@
               <div class="card-head-row">
                 <div>
                   <h3>Rekap Calon Tamu (Formulir Pemesanan WA)</h3>
-                  <p class="card-desc" style="margin:0">Otomatis tercatat setiap ada calon tamu menekan tombol Pesan via WhatsApp di website.</p>
+                  <p class="card-desc" style="margin:0">Otomatis tercatat setiap ada calon tamu menekan tombol Pesan via
+                    WhatsApp di website.</p>
                 </div>
                 <div class="row-actions">
                   <select id="leadFilter" class="compact-select">
@@ -169,7 +199,8 @@
           <section class="tab-pane" data-pane="appearance" hidden>
             <div class="card">
               <h3>Gaya Tombol &amp; Interaksi</h3>
-              <p class="card-desc">Pilih tampilan tombol di seluruh website: warna solid klasik atau efek kaca cair transparan (Liquid Glass).</p>
+              <p class="card-desc">Pilih tampilan tombol di seluruh website: warna solid apa efek kaca cair
+                transparan Liquid Glass</p>
               <div class="style-choices">
                 <label class="style-choice">
                   <input type="radio" name="buttonStyle" value="solid" />
@@ -177,8 +208,8 @@
                     <div class="demo-stage demo-solid">
                       <span class="demo-pill solid-pill">Pesan via WA</span>
                     </div>
-                    <strong>Statis (Warna Solid)</strong>
-                    <small>Tegas, klasik, hangat dengan warna aksen solid.</small>
+                    <strong>Warna Solid</strong>
+                    <small></small>
                   </div>
                 </label>
                 <label class="style-choice">
@@ -188,7 +219,7 @@
                       <span class="demo-pill glass-pill">Pesan via WA</span>
                     </div>
                     <strong>Liquid Glass</strong>
-                    <small>Efek kaca blur berkilau dengan bias cahaya halus ala iOS modern.</small>
+                    <small></small>
                   </div>
                 </label>
               </div>
@@ -196,7 +227,8 @@
 
             <div class="card">
               <h3>Preset Tema Siap Pakai</h3>
-              <p class="card-desc">Klik salah satu preset untuk langsung menerapkan kombinasi warna harmonis, atau racik sendiri di bawah.</p>
+              <p class="card-desc">Klik salah satu preset untuk langsung menerapkan kombinasi warna harmonis, atau racik
+                sendiri di bawah.</p>
               <div class="preset-grid" id="presetGrid"></div>
             </div>
 
@@ -302,7 +334,8 @@
 
             <div class="card">
               <h3>Urutan &amp; Visibilitas Section Halaman</h3>
-              <p class="card-desc">Atur urutan tampil dari atas ke bawah atau sembunyikan section tertentu sementara waktu.</p>
+              <p class="card-desc">Atur urutan tampil dari atas ke bawah atau sembunyikan section tertentu sementara
+                waktu.</p>
               <ul class="section-sorter" id="sectionSorter"></ul>
             </div>
           </section>
@@ -313,7 +346,8 @@
               <div class="card-head-row">
                 <div>
                   <h3>Banner Pengumuman / Promo Paling Atas</h3>
-                  <p class="card-desc" style="margin:0">Cocok untuk mengabarkan diskon weekday, harga high season, atau pengumuman penting.</p>
+                  <p class="card-desc" style="margin:0">Cocok untuk mengabarkan diskon weekday, harga high season, atau
+                    pengumuman penting.</p>
                 </div>
                 <label class="switch-label">
                   <input type="checkbox" id="prEnabled" />
@@ -360,7 +394,8 @@
                   <input type="text" id="hBtn2" />
                 </div>
               </div>
-              <label style="font-weight:600;font-size:.82rem;display:block;margin-bottom:6px">3 Angka Highlight di Bawah Tombol Hero</label>
+              <label style="font-weight:600;font-size:.82rem;display:block;margin-bottom:6px">3 Angka Highlight di Bawah
+                Tombol Hero</label>
               <div class="mini-list" id="heroFactsEditor"></div>
             </div>
 
@@ -383,7 +418,8 @@
               <div class="card-head-row">
                 <div>
                   <h3>Ulasan Tamu (Testimonials)</h3>
-                  <p class="card-desc" style="margin:0">Tampilkan pengalaman nyata keluarga/rombongan yang pernah menginap.</p>
+                  <p class="card-desc" style="margin:0">Tampilkan pengalaman nyata keluarga/rombongan yang pernah
+                    menginap.</p>
                 </div>
                 <button type="button" class="btn btn-outline btn-sm" id="addTestiBtn">+ Tambah Ulasan</button>
               </div>
@@ -404,7 +440,8 @@
               <div class="card-head-row">
                 <div>
                   <h3>FAQ &amp; Tata Tertib Menginap</h3>
-                  <p class="card-desc" style="margin:0">Jawab pertanyaan umum tamu sebelum mereka menanyakannya di WhatsApp.</p>
+                  <p class="card-desc" style="margin:0">Jawab pertanyaan umum tamu sebelum mereka menanyakannya di
+                    WhatsApp.</p>
                 </div>
                 <button type="button" class="btn btn-outline btn-sm" id="addFaqBtn">+ Tambah Tanya Jawab</button>
               </div>
@@ -424,7 +461,8 @@
 
           <!-- TAB 4: DATA 4 UNIT VILLA -->
           <section class="tab-pane" data-pane="villas" hidden>
-            <p class="muted" style="margin-bottom:12px">Keempat unit villa berdiri sendiri-sendiri secara privat. Pilih tab unit di bawah untuk mengedit detailnya.</p>
+            <p class="muted" style="margin-bottom:12px">Keempat unit villa berdiri sendiri-sendiri secara privat. Pilih
+              tab unit di bawah untuk mengedit detailnya.</p>
             <div class="villa-tabs" id="villaTabs"></div>
             <div id="villaEditor"></div>
           </section>
@@ -489,19 +527,22 @@
 
             <div class="card">
               <h3>Foto Utama Halaman</h3>
-              <p class="card-desc">Tempel URL gambar atau unggah foto langsung dari perangkat Anda (JPG/PNG/WebP, maks 5 MB).</p>
+              <p class="card-desc">Tempel URL gambar atau unggah foto langsung dari perangkat Anda (JPG/PNG/WebP, maks 5
+                MB).</p>
               <div class="field">
                 <label for="imgHero">Foto Background Hero</label>
                 <div class="upload-row">
                   <input type="text" id="imgHero" />
-                  <label class="btn btn-outline btn-sm upload-btn">Unggah<input type="file" accept="image/jpeg,image/png,image/webp" data-upload-target="imgHero" hidden /></label>
+                  <label class="btn btn-outline btn-sm upload-btn">Unggah<input type="file"
+                      accept="image/jpeg,image/png,image/webp" data-upload-target="imgHero" hidden /></label>
                 </div>
               </div>
               <div class="field">
                 <label for="imgBook">Foto Pendamping Form Pemesanan</label>
                 <div class="upload-row">
                   <input type="text" id="imgBook" />
-                  <label class="btn btn-outline btn-sm upload-btn">Unggah<input type="file" accept="image/jpeg,image/png,image/webp" data-upload-target="imgBook" hidden /></label>
+                  <label class="btn btn-outline btn-sm upload-btn">Unggah<input type="file"
+                      accept="image/jpeg,image/png,image/webp" data-upload-target="imgBook" hidden /></label>
                 </div>
               </div>
             </div>
@@ -522,10 +563,12 @@
               <div class="card-head-row">
                 <div>
                   <h3>Backup &amp; Pulihkan Data Website (1-Klik)</h3>
-                  <p class="card-desc" style="margin:0">Simpan salinan seluruh pengaturan tema, teks, dan data villa ke komputer Anda atau pulihkan kapan saja.</p>
+                  <p class="card-desc" style="margin:0">Simpan salinan seluruh pengaturan tema, teks, dan data villa ke
+                    komputer Anda atau pulihkan kapan saja.</p>
                 </div>
                 <div class="row-actions">
-                  <button type="button" class="btn btn-primary btn-sm" id="downloadBackupBtn">Unduh Backup (.json)</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="downloadBackupBtn">Unduh Backup
+                    (.json)</button>
                   <label class="btn btn-outline btn-sm upload-btn">
                     Pulihkan dari File…
                     <input type="file" id="restoreFileInput" accept="application/json,.json" hidden />
@@ -538,7 +581,8 @@
               <div class="card-head-row">
                 <div>
                   <h3>Koleksi Foto yang Diunggah</h3>
-                  <p class="card-desc" style="margin:0">Kelola foto-foto lokal di <code>assets/uploads/</code>. Salin alamat foto untuk dipasang ke unit villa atau hapus foto yang tidak terpakai.</p>
+                  <p class="card-desc" style="margin:0">Kelola foto-foto lokal di <code>assets/uploads/</code>. Salin
+                    alamat foto untuk dipasang ke unit villa atau hapus foto yang tidak terpakai.</p>
                 </div>
                 <div class="row-actions">
                   <label class="btn btn-primary btn-sm upload-btn">
@@ -556,7 +600,8 @@
           <section class="tab-pane" data-pane="security" hidden>
             <div class="card">
               <h3>Ganti Password Admin</h3>
-              <p class="card-desc">Minimal 10 karakter kombinasi huruf dan angka. Mengganti password otomatis mengeluarkan sesi di perangkat lain.</p>
+              <p class="card-desc">Minimal 10 karakter kombinasi huruf dan angka. Mengganti password otomatis
+                mengeluarkan sesi di perangkat lain.</p>
               <form id="pwForm" class="narrow-form" novalidate>
                 <div class="field">
                   <label for="pwCur">Password Saat Ini</label>
@@ -577,17 +622,23 @@
             <div class="card">
               <h3>Perlindungan Keamanan Aktif</h3>
               <ul class="sec-checklist">
-                <li><strong>Hashing scrypt + Salt Acak:</strong> Password tidak pernah disimpan dalam teks asli dan diverifikasi secara <em>constant-time</em>.</li>
-                <li><strong>Sesi HttpOnly &amp; SameSite=Strict:</strong> Cookie login aman dari pencurian skrip browser dan kedaluwarsa otomatis saat idle.</li>
-                <li><strong>Proteksi CSRF &amp; Origin Validation:</strong> Setiap perubahan data wajib menyertakan token CSRF rahasia dari domain yang sama.</li>
-                <li><strong>Brute-Force Lockout &amp; Rate Limiting:</strong> Percobaan login salah 5× otomatis mengunci IP selama 15 menit.</li>
-                <li><strong>CSP &amp; Verifikasi Magic Bytes Gambar:</strong> Mencegah injeksi skrip berbahaya (XSS) dan memvalidasi byte asli file unggahan.</li>
+                <li><strong>Hashing scrypt + Salt Acak:</strong> Password tidak pernah disimpan dalam teks asli dan
+                  diverifikasi secara <em>constant-time</em>.</li>
+                <li><strong>Sesi HttpOnly &amp; SameSite=Strict:</strong> Cookie login aman dari pencurian skrip browser
+                  dan kedaluwarsa otomatis saat idle.</li>
+                <li><strong>Proteksi CSRF &amp; Origin Validation:</strong> Setiap perubahan data wajib menyertakan
+                  token CSRF rahasia dari domain yang sama.</li>
+                <li><strong>Brute-Force Lockout &amp; Rate Limiting:</strong> Percobaan login salah 5× otomatis mengunci
+                  IP selama 15 menit.</li>
+                <li><strong>CSP &amp; Verifikasi Magic Bytes Gambar:</strong> Mencegah injeksi skrip berbahaya (XSS) dan
+                  memvalidasi byte asli file unggahan.</li>
               </ul>
             </div>
 
             <div class="card card-danger">
               <h3>Kembalikan Pengaturan Awal</h3>
-              <p class="card-desc">Mengembalikan seluruh teks, data villa, tema, dan layout ke bawaan awal. Cadangan terakhir tetap tersimpan di <code>data/site.json.bak</code>.</p>
+              <p class="card-desc">Mengembalikan seluruh teks, data villa, tema, dan layout ke bawaan awal. Cadangan
+                terakhir tetap tersimpan di <code>data/site.json.bak</code>.</p>
               <button type="button" class="btn btn-danger" id="resetBtn">Reset Website ke Default</button>
             </div>
           </section>
@@ -597,11 +648,13 @@
         <!-- Live Preview Pane (dengan skala proporsional Desktop 1280px asli!) -->
         <aside class="preview-pane" id="previewPane">
           <div class="preview-bar">
-            <span>Pratinjau Langsung <em id="previewResLabel">(1280px Desktop)</em></span>
+            <span>Pratinjau <em id="previewResLabel">(1280px Desktop)</em></span>
             <div class="preview-devices">
               <button type="button" class="dev-btn active" data-dev="desktop">Desktop</button>
               <button type="button" class="dev-btn" data-dev="mobile">Mobile</button>
               <button type="button" class="dev-btn" id="reloadPreviewBtn" title="Muat ulang pratinjau">↻</button>
+              <button type="button" class="dev-btn preview-close-mob" id="closePreviewMobileBtn"
+                title="Tutup pratinjau">× Tutup</button>
             </div>
           </div>
           <div class="preview-stage" id="previewStage">
@@ -611,10 +664,17 @@
           </div>
         </aside>
       </div>
+
+      <!-- Sticky Bottom Save Bar (khusus Mobile saat ada perubahan) -->
+      <div class="mobile-save-bar" id="mobileSaveBar" hidden>
+        <span>Ada perubahan belum disimpan</span>
+        <button type="button" class="btn btn-primary btn-sm" id="mobileSaveBtn">Simpan Sekarang</button>
+      </div>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <script src="/admin/admin.js"></script>
 </body>
+
 </html>

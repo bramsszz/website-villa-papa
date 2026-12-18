@@ -20,9 +20,10 @@ const UP_DIR = path.join(ROOT, 'assets', 'uploads');
 const SITE_FILE = path.join(DATA_DIR, 'site.json');
 const ADMIN_FILE = path.join(DATA_DIR, 'admin.json');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
+const IS_PROD = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.env.HOST || '127.0.0.1';
-const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+const HOST = process.env.HOST || ((IS_PROD || process.env.PORT) ? '0.0.0.0' : '127.0.0.1');
+const TRUST_PROXY = process.env.TRUST_PROXY === '1' || IS_PROD;
 const SECURE_COOKIE = process.env.COOKIE_SECURE === '1';
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -297,7 +298,13 @@ async function readJson(req, limit) {
   try { return JSON.parse((await readBody(req, limit)).toString('utf8')); }
   catch (e) { throw e.status ? e : Object.assign(new Error('JSON tidak valid'), { status: 400 }); }
 }
-const sameOrigin = (req) => { try { return new URL(req.headers.origin).host === req.headers.host; } catch { return false; } };
+const sameOrigin = (req) => {
+  try {
+    const oHost = new URL(req.headers.origin).host;
+    const fHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+    return oHost === req.headers.host || (Boolean(fHost) && oHost === fHost);
+  } catch { return false; }
+};
 function requireAuth(req, res) {
   const s = getSession(req);
   if (!s) { send(res, 401, { error: 'Sesi login berakhir, silakan masuk kembali.' }); return null; }
@@ -541,6 +548,7 @@ const PUBLIC_TOP = new Set(['index.html', 'assets', 'admin']);
 function serveStatic(req, res, pathname) {
   const notFound = () => { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('404 Tidak ditemukan'); };
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
+  if (pathname === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
   if (pathname === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('User-agent: *\nDisallow: /admin\nDisallow: /api/\n'); }
   if (pathname === '/') pathname = '/index.html';
   if (pathname === '/admin' || pathname === '/admin/') pathname = '/admin/index.html';

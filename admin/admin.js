@@ -10,12 +10,12 @@
 
   /* --------------------------- PRESET TEMA --------------------------- */
   const PRESETS = [
-    { id: "classic", name: "Warm Bronze", desc: "Bawaan Villa Talenta", colors: { bg: "#faf8f5", sand: "#efeae1", ink: "#2c221e", bronze: "#7a5638", dark: "#2c221e" } },
-    { id: "pine", name: "Pinus Kota Batu", desc: "Hijau hutan sejuk", colors: { bg: "#f6f8f5", sand: "#e6ece4", ink: "#1c2821", bronze: "#355e47", dark: "#18241d" } },
-    { id: "terracotta", name: "Senja Terracotta", desc: "Hangat bata & krem", colors: { bg: "#fbf7f3", sand: "#f2e6dc", ink: "#2e1f1a", bronze: "#a45136", dark: "#2b1b16" } },
-    { id: "royal", name: "Malam Pegunungan", desc: "Biru tua & emas lembut", colors: { bg: "#f7f8fa", sand: "#e8ecf2", ink: "#192231", bronze: "#2f4d73", dark: "#141c29" } },
-    { id: "espresso", name: "Malam Elegan (Dark)", desc: "Mode gelap mewah", colors: { bg: "#191513", sand: "#251f1c", ink: "#f3ece4", bronze: "#c99b6d", dark: "#100d0c" } },
-    { id: "teak", name: "Kayu Jati Jawa", desc: "Klasik cokelat tua", colors: { bg: "#f8f4ec", sand: "#ebe2d2", ink: "#281e15", bronze: "#6b4423", dark: "#211810" } },
+    { id: "classic", name: "warm bronze", desc: "Bawaan(ikut tema poster)", colors: { bg: "#faf8f5", sand: "#efeae1", ink: "#2c221e", bronze: "#7a5638", dark: "#2c221e" } },
+    { id: "pine", name: "pinus", desc: "", colors: { bg: "#f6f8f5", sand: "#e6ece4", ink: "#1c2821", bronze: "#355e47", dark: "#18241d" } },
+    { id: "terracotta", name: "terracotta", desc: "", colors: { bg: "#fbf7f3", sand: "#f2e6dc", ink: "#2e1f1a", bronze: "#a45136", dark: "#2b1b16" } },
+    { id: "royal", name: "Malam Pegunungan", desc: "", colors: { bg: "#f7f8fa", sand: "#e8ecf2", ink: "#192231", bronze: "#2f4d73", dark: "#141c29" } },
+    { id: "espresso", name: "malam klasik (gelap)", desc: "", colors: { bg: "#191513", sand: "#251f1c", ink: "#f3ece4", bronze: "#c99b6d", dark: "#100d0c" } },
+    { id: "teak", name: "kayu jati jawa", desc: "", colors: { bg: "#f8f4ec", sand: "#ebe2d2", ink: "#281e15", bronze: "#6b4423", dark: "#211810" } },
   ];
 
   const SECTION_LABELS = {
@@ -33,7 +33,7 @@
     ["wifi", "Wi-Fi"], ["tv", "TV"], ["kitchen", "Dapur"], ["parking", "Parkir"],
     ["bbq", "BBQ"], ["garden", "Taman"], ["pool", "Kolam Renang"],
     ["karaoke", "Karaoke"], ["family", "Keluarga"], ["mountain", "View Gunung"],
-    ["ac", "AC"], ["coffee", "Kopi/Teh"], ["prayer", "Mushola"],
+    ["ac", "AC"], ["coffee", "Kopi/Teh"],
     ["pin", "Pin Lokasi"], ["shield", "Perisai Aman"], ["clock", "Jam"], ["tag", "Label Harga"],
   ];
 
@@ -86,6 +86,8 @@
   function markDirty(flag = true) {
     dirty = flag;
     $("#dirtyBadge").hidden = !dirty;
+    const mobBar = $("#mobileSaveBar");
+    if (mobBar) mobBar.hidden = !dirty;
   }
 
   async function api(url, opts = {}) {
@@ -165,23 +167,64 @@
   });
 
   $("#logoutBtn").addEventListener("click", async () => {
-    try { await api("/api/logout", { method: "POST" }); } catch {}
+    try { await api("/api/logout", { method: "POST" }); } catch { }
     showLogin();
   });
 
-  /* --------------------------- NAVIGATION --------------------------- */
-  $("#sideNav").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-tab]");
-    if (!btn) return;
-    const tab = btn.dataset.tab;
-    $$(".nav-item", $("#sideNav")).forEach((b) => b.classList.toggle("active", b === btn));
+  /* ------------------- NAVIGATION & MOBILE DRAWER / QUICK-TABS ------------------- */
+  const sidebar = $("#sidebar");
+  const sidebarBackdrop = $("#sidebarBackdrop");
+  const mobileMenuBtn = $("#mobileMenuBtn");
+
+  function setDrawer(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle("open", open);
+    if (sidebarBackdrop) sidebarBackdrop.hidden = !open;
+    document.body.classList.toggle("drawer-lock", open);
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", String(open));
+  }
+
+  if (mobileMenuBtn) mobileMenuBtn.addEventListener("click", () => setDrawer(!sidebar.classList.contains("open")));
+  if ($("#sidebarCloseBtn")) $("#sidebarCloseBtn").addEventListener("click", () => setDrawer(false));
+  if (sidebarBackdrop) sidebarBackdrop.addEventListener("click", () => setDrawer(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      setDrawer(false);
+      $("#previewPane").classList.remove("mob-open");
+    }
+  });
+
+  function switchTab(tab) {
+    if (!TAB_META[tab]) return;
+    $$(".nav-item", $("#sideNav")).forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    $$(".qtab", $("#mobileQuickTabs")).forEach((b) => {
+      const active = b.dataset.tab === tab;
+      b.classList.toggle("active", active);
+      if (active && b.offsetParent !== null) {
+        b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    });
     $$(".tab-pane").forEach((p) => { p.hidden = p.dataset.pane !== tab; });
-    const [t, d] = TAB_META[tab] || ["Dashboard", ""];
+    const [t, d] = TAB_META[tab];
     $("#tabTitle").textContent = t;
     $("#tabDesc").textContent = d;
+    setDrawer(false);
+    if (window.innerWidth <= 860) window.scrollTo({ top: 0, behavior: "smooth" });
     if (tab === "overview") loadStats();
     if (tab === "media") loadMedia();
+  }
+
+  $("#sideNav").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tab]");
+    if (btn) switchTab(btn.dataset.tab);
   });
+
+  if ($("#mobileQuickTabs")) {
+    $("#mobileQuickTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tab]");
+      if (btn) switchTab(btn.dataset.tab);
+    });
+  }
 
   /* --------------- PRATINJAU LANGSUNG (TRUE 1280px DESKTOP SCALE) --------------- */
   const frame = $("#previewFrame");
@@ -225,19 +268,56 @@
       if (w && typeof w.__applyAppearance === "function") {
         w.__applyAppearance(cfg.appearance);
       }
-    } catch {}
+    } catch { }
   }
   frame.addEventListener("load", () => {
     fitPreviewScale();
     pushAppearancePreview();
   });
 
+  function syncPreviewToggleLabel() {
+    const isNarrow = window.innerWidth <= 1140;
+    const btn = $("#togglePreviewBtn");
+    if (!btn) return;
+    if (isNarrow) {
+      btn.textContent = $("#previewPane").classList.contains("mob-open") ? "Tutup Pratinjau" : "Lihat Pratinjau";
+    } else {
+      const hidden = $("#contentSplit").classList.contains("no-preview");
+      btn.textContent = hidden ? "Tampilkan Pratinjau" : "Sembunyikan Pratinjau";
+    }
+  }
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 860) setDrawer(false);
+    if (window.innerWidth > 1140) $("#previewPane").classList.remove("mob-open");
+    syncPreviewToggleLabel();
+  });
+  syncPreviewToggleLabel();
+
   $("#togglePreviewBtn").addEventListener("click", () => {
+    if (window.innerWidth <= 1140) {
+      const pane = $("#previewPane");
+      const open = !pane.classList.contains("mob-open");
+      pane.classList.toggle("mob-open", open);
+      if (open && window.innerWidth < 768) {
+        previewMode = "mobile";
+        $$(".dev-btn[data-dev]").forEach((x) => x.classList.toggle("active", x.dataset.dev === "mobile"));
+      }
+      syncPreviewToggleLabel();
+      if (open) setTimeout(fitPreviewScale, 40);
+      return;
+    }
     const split = $("#contentSplit");
     const hidden = split.classList.toggle("no-preview");
-    $("#togglePreviewBtn").textContent = hidden ? "Tampilkan Pratinjau" : "Sembunyikan Pratinjau";
+    syncPreviewToggleLabel();
     if (!hidden) setTimeout(fitPreviewScale, 50);
   });
+
+  if ($("#closePreviewMobileBtn")) {
+    $("#closePreviewMobileBtn").addEventListener("click", () => {
+      $("#previewPane").classList.remove("mob-open");
+      syncPreviewToggleLabel();
+    });
+  }
 
   $$(".dev-btn[data-dev]").forEach((b) => {
     b.addEventListener("click", () => {
@@ -1033,11 +1113,14 @@
   }
 
   /* --------------------------- SAVE / RESET / PASSWORD --------------------------- */
-  $("#saveBtn").addEventListener("click", async () => {
+  async function saveChanges() {
     if (!cfg) return;
     const btn = $("#saveBtn");
+    const mobBtn = $("#mobileSaveBtn");
     btn.disabled = true;
+    if (mobBtn) mobBtn.disabled = true;
     btn.textContent = "Menyimpan…";
+    if (mobBtn) mobBtn.textContent = "Menyimpan…";
     try {
       const r = await api("/api/admin/config", { method: "PUT", json: cfg });
       cfg = r.config;
@@ -1049,9 +1132,13 @@
       toast(friendlyErr(ex), "err");
     } finally {
       btn.disabled = false;
+      if (mobBtn) mobBtn.disabled = false;
       btn.textContent = "Simpan Perubahan";
+      if (mobBtn) mobBtn.textContent = "Simpan Sekarang";
     }
-  });
+  }
+  $("#saveBtn").addEventListener("click", saveChanges);
+  if ($("#mobileSaveBtn")) $("#mobileSaveBtn").addEventListener("click", saveChanges);
 
   $("#pwForm").addEventListener("submit", async (e) => {
     e.preventDefault();

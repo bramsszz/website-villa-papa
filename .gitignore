@@ -1,3 +1,4 @@
-data/
-assets/uploads/
-node_modules/
+data/admin.json
+data/leads.json
+data/*.bak
+assets/uploads/*

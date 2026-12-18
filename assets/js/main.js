@@ -527,7 +527,13 @@ function start(C) {
     });
     window.addEventListener("resize", () => { if (window.innerWidth >= 768) setOpen(false); });
 
-    const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 8);
+    const heroEl = $("#hero");
+    const onScroll = () => {
+      const isGlass = document.body.classList.contains("glass");
+      const threshold = isGlass && heroEl ? Math.max(40, heroEl.offsetHeight - 96) : 8;
+      header.classList.toggle("scrolled", window.scrollY > threshold);
+    };
+    window.__syncHeaderScroll = onScroll;
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
   }
@@ -598,25 +604,31 @@ function start(C) {
       $$("main section[id]").forEach((sec) => secObserver.observe(sec));
     }
 
-    // 4. Fisika Pegas & Air Kaca (iOS Liquid Glass Interactive Physics)
+    // 4. Fisika Optik & Sentuh iOS 26 Liquid Glass (Desktop Mouse + Mobile Touch)
     if (reduceMotion) return;
-    const GLASS_TARGETS = ".btn, .wa-float, .modal-close, .gallery-nav";
+    const GLASS_TARGETS = ".btn, .wa-float, .modal-close, .gallery-nav, .nav-toggle";
 
-    // Pelacakan cahaya kaca & tarikan magnetik lembut mengikuti kursor/jari
+    const applyGlassCoords = (btn, clientX, clientY, magnetic = true) => {
+      const r = btn.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const px = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
+      const py = Math.max(0, Math.min(100, ((clientY - r.top) / r.height) * 100));
+      const dx = px - 50;
+      const dy = py - 50;
+      const angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI + 90);
+      btn.style.setProperty("--gx", `${px.toFixed(1)}%`);
+      btn.style.setProperty("--gy", `${py.toFixed(1)}%`);
+      btn.style.setProperty("--g-angle", `${angle}deg`);
+      if (magnetic) {
+        btn.style.setProperty("--mx", `${((dx / 50) * 4).toFixed(2)}px`);
+        btn.style.setProperty("--my", `${((dy / 50) * 2.8).toFixed(2)}px`);
+      }
+    };
+
     document.addEventListener("pointermove", (e) => {
       if (!document.body.classList.contains("glass")) return;
       const btn = e.target.closest(".btn");
-      if (!btn) return;
-      const r = btn.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const px = ((e.clientX - r.left) / r.width) * 100;
-      const py = ((e.clientY - r.top) / r.height) * 100;
-      const mx = ((px - 50) / 50) * 3.5; // geser magnetik halus maks ±3.5px
-      const my = ((py - 50) / 50) * 2.5;
-      btn.style.setProperty("--gx", `${px.toFixed(1)}%`);
-      btn.style.setProperty("--gy", `${py.toFixed(1)}%`);
-      btn.style.setProperty("--mx", `${mx.toFixed(2)}px`);
-      btn.style.setProperty("--my", `${my.toFixed(2)}px`);
+      if (btn) applyGlassCoords(btn, e.clientX, e.clientY, true);
     }, { passive: true });
 
     document.addEventListener("pointerout", (e) => {
@@ -624,12 +636,13 @@ function start(C) {
       if (!btn || (e.relatedTarget && btn.contains(e.relatedTarget))) return;
       btn.style.setProperty("--mx", "0px");
       btn.style.setProperty("--my", "0px");
-      btn.style.setProperty("--gx", "22%");
-      btn.style.setProperty("--gy", "10%");
+      btn.style.setProperty("--gx", "28%");
+      btn.style.setProperty("--gy", "14%");
+      btn.style.setProperty("--g-angle", "135deg");
       btn.classList.remove("is-pressing");
     }, { passive: true });
 
-    // Efek memadat (squish) + riak air kaca saat ditekan, lalu memantul (jelly spring) saat dilepas
+    // Sentuh HP & Klik Desktop: kaca menyala (bloom) tepat di ujung jari + mengembang kenyal
     document.addEventListener("pointerdown", (e) => {
       if (!document.body.classList.contains("glass")) return;
       const el = e.target.closest(GLASS_TARGETS);
@@ -638,6 +651,7 @@ function start(C) {
       el.classList.add("is-pressing");
 
       if (el.classList.contains("btn")) {
+        applyGlassCoords(el, e.clientX, e.clientY, e.pointerType !== "touch");
         const r = el.getBoundingClientRect();
         const rip = document.createElement("span");
         rip.className = "glass-ripple";
@@ -653,9 +667,15 @@ function start(C) {
       const el = (e.target && e.target.closest && e.target.closest(GLASS_TARGETS)) || $(".is-pressing");
       if (!el) return;
       el.classList.remove("is-pressing", "glass-pop");
-      void el.offsetWidth; // reset frame animasi pegas
+      void el.offsetWidth;
       el.classList.add("glass-pop");
-      el.addEventListener("animationend", () => el.classList.remove("glass-pop"), { once: true });
+      el.addEventListener("animationend", () => {
+        el.classList.remove("glass-pop");
+        if (el.classList.contains("btn") && e.pointerType === "touch") {
+          el.style.setProperty("--mx", "0px");
+          el.style.setProperty("--my", "0px");
+        }
+      }, { once: true });
     };
     document.addEventListener("pointerup", releaseSpring);
     document.addEventListener("pointercancel", releaseSpring);
@@ -694,6 +714,7 @@ function start(C) {
     root.style.setProperty("--sans", `"${sans}", "Segoe UI", system-ui, sans-serif`);
     root.style.setProperty("--hero-ov", String(Math.max(0.3, Math.min(1.6, Number(a.heroOverlay) || 1))));
     body.classList.toggle("glass", a.buttonStyle === "glass");
+    if (typeof window.__syncHeaderScroll === "function") window.__syncHeaderScroll();
     body.dataset.radius = a.radius || "soft";
     body.dataset.hero = a.heroAlign || "left";
     body.dataset.cols = String(a.catalogColumns || 2);

@@ -13,8 +13,8 @@ window.VILLA_CONFIG = {
     email: "halo@villatalenta.co.id",
   },
 
-  whatsapp: "6281234567890",
-  whatsappDisplay: "+62 812-3456-7890",
+  whatsapp: "6289678992956",
+  whatsappDisplay: "+62 896-7899-2956",
   priceNote: "Harga menyesuaikan weekday, weekend, dan jumlah tamu.",
 
   checkInTime: "14.00 WIB",
