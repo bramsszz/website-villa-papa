@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Villa Talenta — Penginapan Keluarga &amp; Rombongan di Kota Batu</title>
-  <meta name="description" content="Villa Talenta: 4 unit villa privat yang nyaman untuk keluarga & rombongan di Kota Wisata Batu, Jawa Timur. Dekat pusat wisata, air hangat, parkir luas." />
+  <meta name="description"
+    content="Villa Talenta: 4 unit villa privat yang nyaman untuk keluarga & rombongan di Kota Wisata Batu, Jawa Timur. Dekat pusat wisata, air hangat, parkir luas." />
   <meta name="theme-color" content="#2C221E" />
   <link rel="canonical" href="https://villatalenta.co.id/" />
 
@@ -15,9 +17,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
+
 <body>
 
   <!-- ================= BANNER PENGUMUMAN / PROMO ================= -->
@@ -43,9 +48,9 @@
         <a href="#ulasan">Ulasan</a>
         <a href="#faq">FAQ</a>
         <a href="#lokasi">Lokasi</a>
-        <a href="#pesan" class="btn btn-primary btn-sm nav-cta">
-          <span class="ico" data-icon="whatsapp"></span> Pesan via WA
-        </a>
+          <a href="#" class="btn btn-primary btn-sm nav-cta" data-wa-general target="_blank" rel="noopener">
+            <span class="ico" data-icon="whatsapp"></span> Pesan via WA
+          </a>
       </nav>
 
       <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mainNav">
@@ -62,10 +67,12 @@
       <div class="container hero-content">
         <p class="eyebrow eyebrow-light" id="heroEyebrow">Villa Keluarga · Kota Wisata Batu</p>
         <h1 id="heroHeadline">Penginapan Nyaman untuk Keluarga &amp; Rombongan di Sejuknya Kota Batu</h1>
-        <p class="hero-sub" id="heroSub">Empat pilihan unit villa privat dengan air hangat dan parkir luas, hanya beberapa menit dari destinasi wisata favorit Batu.</p>
+        <p class="hero-sub" id="heroSub">Empat pilihan unit villa privat dengan air hangat dan parkir luas, hanya
+          beberapa menit dari destinasi wisata favorit Batu.</p>
         <div class="hero-actions">
           <a href="#villa" class="btn btn-primary btn-lg" id="heroBtnPrimary">Lihat Pilihan Villa</a>
-          <a href="#pesan" class="btn btn-ghost-light btn-lg" id="heroBtnSecondary">Cek Ketersediaan</a>
+          <a href="#" class="btn btn-ghost-light btn-lg" id="heroBtnSecondary" data-wa-general target="_blank"
+            rel="noopener">Cek Ketersediaan</a>
         </div>
         <ul class="hero-facts" id="heroFacts">
           <li><strong>4</strong> unit villa privat</li>
@@ -81,16 +88,21 @@
         <div class="section-head">
           <p class="eyebrow">Daftar Villa</p>
           <h2>Pilih Unit Villa yang Sesuai Kebutuhan Anda</h2>
-          <p class="section-lead">Setiap unit disewakan satu rumah penuh secara privat dengan fasilitas lengkap. <span data-price-note></span></p>
+          <p class="section-lead">Setiap unit disewakan satu rumah penuh secara privat dengan fasilitas lengkap. <span
+              data-price-note></span></p>
         </div>
 
         <!-- Filter Cepat Kapasitas Rombongan -->
         <div class="catalog-toolbar reveal" id="catalogToolbar">
           <div class="filter-pills" id="villaFilterBar" role="tablist" aria-label="Filter kapasitas tamu">
-            <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">Semua Unit</button>
-            <button type="button" class="filter-pill" data-filter="small" role="tab" aria-selected="false">6–10 Tamu</button>
-            <button type="button" class="filter-pill" data-filter="medium" role="tab" aria-selected="false">12–15 Tamu</button>
-            <button type="button" class="filter-pill" data-filter="large" role="tab" aria-selected="false">15–20 Tamu</button>
+            <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">Semua
+              Unit</button>
+            <button type="button" class="filter-pill" data-filter="small" role="tab" aria-selected="false">6–10
+              Tamu</button>
+            <button type="button" class="filter-pill" data-filter="medium" role="tab" aria-selected="false">12–15
+              Tamu</button>
+            <button type="button" class="filter-pill" data-filter="large" role="tab" aria-selected="false">15–20
+              Tamu</button>
           </div>
           <p class="filter-status" id="filterStatus" aria-live="polite">Menampilkan 4 unit villa privat</p>
         </div>
@@ -105,7 +117,8 @@
         <div class="section-head">
           <p class="eyebrow" id="featEyebrow">Keunggulan</p>
           <h2 id="featTitle">Kenapa Villa Talenta?</h2>
-          <p class="section-lead" id="featLead">Kami mengutamakan kenyamanan tamu sejak sebelum tiba hingga waktu check-out.</p>
+          <p class="section-lead" id="featLead">Kami mengutamakan kenyamanan tamu sejak sebelum tiba hingga waktu
+            check-out.</p>
         </div>
         <div class="features" id="featureList"><!-- dirender dari data.js --></div>
       </div>
@@ -123,130 +136,37 @@
       </div>
     </section>
 
-    <!-- ================= FORM PEMESANAN ================= -->
-    <section class="section section-alt" id="pesan" data-section="pesan">
-      <div class="container booking">
-        <div class="booking-info">
-          <p class="eyebrow">Cek Ketersediaan</p>
-          <h2>Pesan atau Tanyakan Harga via WhatsApp</h2>
-          <p class="section-lead">Isi data singkat di samping, lalu pesan Anda akan otomatis tersusun rapi menuju WhatsApp admin kami.</p>
-
-          <div class="checktimes">
-            <div class="checktime">
-              <span class="ico" data-icon="clock"></span>
-              <div>
-                <small>Check-in</small>
-                <strong data-checkin>14.00 WIB</strong>
-              </div>
-            </div>
-            <div class="checktime">
-              <span class="ico" data-icon="clock"></span>
-              <div>
-                <small>Check-out</small>
-                <strong data-checkout>12.00 WIB</strong>
-              </div>
-            </div>
-          </div>
-
-          <ul class="info-list">
-            <li><span class="ico" data-icon="tag"></span> <span data-price-note></span></li>
-            <li><span class="ico" data-icon="calendar"></span> Disarankan memesan lebih awal untuk akhir pekan &amp; musim libur.</li>
-            <li><span class="ico" data-icon="shield"></span> Setiap unit berdiri sendiri (disewakan <em>private 1 rumah penuh</em>).</li>
-          </ul>
-
-          <div class="booking-photo" id="bookingPhoto" role="img" aria-label="Interior villa"></div>
-        </div>
-
-        <form class="booking-form" id="bookingForm" novalidate>
-          <div class="form-head">
-            <h3 class="form-title">Formulir Pemesanan</h3>
-            <span class="form-step-badge">Respon Cepat WA</span>
-          </div>
-
-          <div class="field">
-            <label for="fVilla">Pilihan Villa</label>
-            <div class="select-wrap">
-              <select id="fVilla" name="villa" required></select>
-            </div>
-            <p class="field-hint" id="villaQuickMeta" hidden></p>
-          </div>
-
-          <div class="field">
-            <label for="fName">Atas Nama</label>
-            <input type="text" id="fName" name="name" placeholder="Contoh: Ibu Ratna / Bpk. Budi" autocomplete="name" required />
-          </div>
-
-          <div class="field">
-            <div class="label-row">
-              <label for="fIn">Jadwal Menginap</label>
-              <div class="date-presets" aria-label="Pintasan pilih tanggal">
-                <button type="button" class="preset-chip" data-date-preset="tomorrow">Besok (1 mlm)</button>
-                <button type="button" class="preset-chip" data-date-preset="weekend">Akhir Pekan Ini</button>
-              </div>
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label for="fIn" class="sub-label">Check-in</label>
-                <input type="date" id="fIn" name="checkin" required />
-              </div>
-              <div class="field">
-                <label for="fOut" class="sub-label">Check-out</label>
-                <input type="date" id="fOut" name="checkout" required />
-              </div>
-            </div>
-            <div class="stay-summary" id="staySummary" hidden></div>
-          </div>
-
-          <div class="field">
-            <label for="fGuests">Perkiraan Jumlah Tamu</label>
-            <div class="stepper-wrap">
-              <button type="button" class="stepper-btn" id="guestMinus" aria-label="Kurangi jumlah tamu">−</button>
-              <input type="number" id="fGuests" name="guests" min="1" max="100" value="8" inputmode="numeric" required />
-              <span class="stepper-unit">orang</span>
-              <button type="button" class="stepper-btn" id="guestPlus" aria-label="Tambah jumlah tamu">+</button>
-            </div>
-            <div class="capacity-advisor" id="capacityAdvisor" hidden></div>
-          </div>
-
-          <div class="field">
-            <label id="purposeLabel">Keperluan Menginap</label>
-            <input type="hidden" id="fPurpose" name="purpose" required />
-            <div class="purpose-chips" id="purposeChips" role="radiogroup" aria-labelledby="purposeLabel"></div>
-          </div>
-
-          <p class="form-error" id="formError" role="alert" hidden></p>
-
-          <button type="submit" class="btn btn-primary btn-lg btn-block">
-            <span class="ico" data-icon="whatsapp"></span> Pesan / Cek Harga via WhatsApp
-          </button>
-          <p class="micro-copy">Tidak perlu langsung bayar. Admin kami akan mengonfirmasi ketersediaan tanggal dan detail harga terlebih dahulu.</p>
-        </form>
-      </div>
-    </section>
-
     <!-- ================= FAQ / INFORMASI MENGINAP ================= -->
-    <section class="section" id="faq" data-section="faq">
-      <div class="container faq-container">
-        <div class="section-head">
-          <p class="eyebrow" id="faqEyebrow">Informasi Menginap</p>
-          <h2 id="faqTitle">Pertanyaan yang Sering Diajukan</h2>
-          <p class="section-lead" id="faqLead"></p>
+      <section class="section section-alt" id="faq" data-section="faq">
+        <div class="container faq-container">
+          <div class="section-head">
+            <p class="eyebrow" id="faqEyebrow">Informasi Menginap</p>
+            <h2 id="faqTitle">Pertanyaan yang Sering Diajukan</h2>
+            <p class="section-lead" id="faqLead"></p>
+          </div>
+          <div class="stay-info-strip reveal">
+            <div class="stay-pill"><span class="ico" data-icon="clock"></span> Check-in mulai <strong data-checkin>14.00
+                WIB</strong></div>
+            <div class="stay-pill"><span class="ico" data-icon="clock"></span> Check-out maks. <strong
+                data-checkout>12.00 WIB</strong></div>
+            <div class="stay-pill"><span class="ico" data-icon="shield"></span> Sewa Privat 1 Rumah Penuh</div>
+          </div>
+          <div class="faq-list" id="faqList"><!-- dirender dari data.js --></div>
         </div>
-        <div class="faq-list" id="faqList"><!-- dirender dari data.js --></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ================= LOKASI ================= -->
-    <section class="section section-alt" id="lokasi" data-section="lokasi">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Lokasi</p>
-          <h2>Empat Titik Strategis di Kota Batu</h2>
-          <p class="section-lead">Masing-masing unit Villa Talenta berdiri di lokasi tersendiri — pilih kawasan yang paling sesuai dengan kapasitas dan tujuan wisata Anda.</p>
-        </div>
-        <div class="locations" id="locationList"><!-- dirender dari data.js --></div>
-      </div>
-    </section>
+      <!-- ================= LOKASI ================= -->
+        <section class="section" id="lokasi" data-section="lokasi">
+          <div class="container">
+            <div class="section-head">
+              <p class="eyebrow">Lokasi</p>
+              <h2>Empat Titik Strategis di Kota Batu</h2>
+              <p class="section-lead">Masing-masing unit Villa Talenta berdiri di lokasi tersendiri — pilih kawasan yang
+                paling sesuai dengan kapasitas dan tujuan wisata Anda.</p>
+            </div>
+            <div class="locations" id="locationList"><!-- dirender dari data.js --></div>
+          </div>
+        </section>
   </main>
 
   <!-- ================= FOOTER ================= -->
@@ -257,7 +177,8 @@
           <span class="logo-main" data-brand-name>Villa Talenta</span>
           <span class="logo-sub" data-brand-tagline>Batu, Jawa Timur</span>
         </a>
-        <p>Penginapan keluarga &amp; rombongan di Kota Wisata Batu. Empat unit villa privat yang nyaman, bersih, dan dekat dengan destinasi favorit.</p>
+        <p>Penginapan keluarga &amp; rombongan di Kota Wisata Batu. Empat unit villa privat yang nyaman, bersih, dan
+          dekat dengan destinasi favorit.</p>
       </div>
 
       <div class="footer-col">
@@ -283,19 +204,21 @@
   </footer>
 
   <!-- Floating WhatsApp (Desktop Pill) -->
-  <a href="#" class="wa-float" id="waFloat" data-wa-general target="_blank" rel="noopener" aria-label="Chat WhatsApp Villa Talenta">
+  <a href="#" class="wa-float" id="waFloat" data-wa-general target="_blank" rel="noopener"
+    aria-label="Chat WhatsApp Villa Talenta">
     <span class="ico" data-icon="whatsapp"></span>
     <span class="wa-float-label">Tanya Admin</span>
   </a>
 
   <!-- Sticky Mobile Bottom Action Dock -->
   <div class="mobile-dock" id="mobileDock" aria-label="Aksi cepat pemesanan">
-    <a href="#" class="btn btn-outline btn-sm dock-wa" data-wa-general target="_blank" rel="noopener">
-      <span class="ico" data-icon="whatsapp"></span> Chat WA
-    </a>
-    <a href="#pesan" class="btn btn-primary btn-sm dock-book" id="dockBookBtn">
-      Cek Tanggal &amp; Harga
-    </a>
+      <a href="#villa" class="btn btn-outline btn-sm dock-wa">
+        Daftar Villa
+      </a>
+        <a href="#" class="btn btn-primary btn-sm dock-book" id="dockBookBtn" data-wa-general target="_blank"
+          rel="noopener">
+          <span class="ico" data-icon="whatsapp"></span> Tanya &amp; Cek Harga
+        </a>
   </div>
 
   <!-- ================= MODAL DETAIL ================= -->
@@ -308,8 +231,10 @@
 
       <div class="gallery" id="gallery">
         <div class="gallery-track" id="galleryTrack" title="Ketuk foto untuk memperbesar layar penuh"></div>
-        <button class="gallery-nav prev" id="galPrev" aria-label="Foto sebelumnya"><span class="ico" data-icon="chevronLeft"></span></button>
-        <button class="gallery-nav next" id="galNext" aria-label="Foto berikutnya"><span class="ico" data-icon="chevronRight"></span></button>
+        <button class="gallery-nav prev" id="galPrev" aria-label="Foto sebelumnya"><span class="ico"
+            data-icon="chevronLeft"></span></button>
+        <button class="gallery-nav next" id="galNext" aria-label="Foto berikutnya"><span class="ico"
+            data-icon="chevronRight"></span></button>
         <div class="gallery-dots" id="galDots"></div>
         <span class="gallery-count" id="galCount"></span>
         <button type="button" class="gallery-zoom-btn" id="galZoomBtn" aria-label="Perbesar foto layar penuh">
@@ -323,7 +248,8 @@
             <p class="modal-area" id="modalArea"></p>
             <h3 id="modalTitle"></h3>
           </div>
-          <button type="button" class="btn btn-outline btn-sm modal-share-btn" id="modalShareBtn" aria-label="Bagikan link villa ini">
+          <button type="button" class="btn btn-outline btn-sm modal-share-btn" id="modalShareBtn"
+            aria-label="Bagikan link villa ini">
             <span class="ico" data-icon="share"></span> Bagikan
           </button>
         </div>
@@ -342,9 +268,9 @@
           <a href="#" class="btn btn-outline" id="modalMaps" target="_blank" rel="noopener">
             <span class="ico" data-icon="pin"></span> Buka di Google Maps
           </a>
-          <button type="button" class="btn btn-primary" id="modalBook">
-            Pesan Unit Ini
-          </button>
+          <a href="#" class="btn btn-primary" id="modalBook" target="_blank" rel="noopener">
+            <span class="ico" data-icon="whatsapp"></span> Pesan Unit Ini via WA
+          </a>
         </div>
       </div>
     </div>
@@ -359,11 +285,13 @@
         <span class="ico" data-icon="close"></span>
       </button>
     </div>
-    <button type="button" class="lightbox-nav prev" id="lbPrev" aria-label="Foto sebelumnya"><span class="ico" data-icon="chevronLeft"></span></button>
+    <button type="button" class="lightbox-nav prev" id="lbPrev" aria-label="Foto sebelumnya"><span class="ico"
+        data-icon="chevronLeft"></span></button>
     <figure class="lightbox-stage">
       <img id="lbImg" src="" alt="" />
     </figure>
-    <button type="button" class="lightbox-nav next" id="lbNext" aria-label="Foto berikutnya"><span class="ico" data-icon="chevronRight"></span></button>
+    <button type="button" class="lightbox-nav next" id="lbNext" aria-label="Foto berikutnya"><span class="ico"
+        data-icon="chevronRight"></span></button>
   </div>
 
   <!-- Notifikasi UX Singkat -->
@@ -372,4 +300,5 @@
   <script src="assets/js/data.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
+
 </html>

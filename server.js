@@ -42,7 +42,7 @@ const URLKEY = /image|cover|gallery|url|maps/i;
 const HEX = /^#[0-9a-f]{6}$/i;
 const FONTS_SERIF = ['Playfair Display', 'Cormorant Garamond', 'Lora', 'Libre Baskerville'];
 const FONTS_SANS = ['Plus Jakarta Sans', 'Inter', 'DM Sans', 'Poppins'];
-const SECTION_IDS = ['hero', 'villa', 'keunggulan', 'ulasan', 'pesan', 'faq', 'lokasi'];
+const SECTION_IDS = ['hero', 'villa', 'keunggulan', 'ulasan', 'faq', 'lokasi'];
 
 function cleanStr(s, max = 200) {
   return String(s ?? '').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').trim().slice(0, max);

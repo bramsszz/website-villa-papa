@@ -1,8 +1,8 @@
-data/
-assets/uploads/
-.wrangler/
-.git/
-node_modules/
+.git
+data
+assets/uploads
+.wrangler
+node_modules
 worker.js
 server.js
 wrangler.jsonc

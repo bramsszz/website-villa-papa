@@ -138,18 +138,13 @@
         <!-- Editor Pane -->
         <div class="editor-pane">
 
-          <!-- TAB 0: BERANDA & REKAP PESANAN WA -->
+          <!-- TAB 0: BERANDA & STATISTIK KLIK WA -->
           <section class="tab-pane" data-pane="overview">
             <div class="kpi-grid" id="kpiGrid">
               <div class="kpi-card">
                 <span class="kpi-label">Total Klik WhatsApp</span>
                 <strong class="kpi-val" id="kpiClicks">0</strong>
-                <small class="muted">Seluruh tombol &amp; form WA</small>
-              </div>
-              <div class="kpi-card">
-                <span class="kpi-label">Pengisi Formulir WA</span>
-                <strong class="kpi-val" id="kpiLeads">0</strong>
-                <small class="muted"><span id="kpiNewLeads">0</span> status belum dihubungi</small>
+                <small class="muted">Seluruh tombol chat &amp; cek harga WA</small>
               </div>
               <div class="kpi-card">
                 <span class="kpi-label">Villa Paling Diminati</span>
@@ -162,7 +157,7 @@
               <div class="card-head-row">
                 <div>
                   <h3>Statistik Minat per Unit Villa</h3>
-                  <p class="card-desc" style="margin:0">Jumlah klik tombol Cek Harga &amp; pilihan unit oleh pengunjung
+                  <p class="card-desc" style="margin:0">Jumlah klik tombol Cek Harga &amp; Pesan Unit via WA oleh pengunjung
                     (klik dari dalam pratinjau admin tidak dihitung).</p>
                 </div>
                 <div class="row-actions">
@@ -171,27 +166,6 @@
                 </div>
               </div>
               <div class="bar-chart" id="clickChart"></div>
-            </div>
-
-            <div class="card">
-              <div class="card-head-row">
-                <div>
-                  <h3>Rekap Calon Tamu (Formulir Pemesanan WA)</h3>
-                  <p class="card-desc" style="margin:0">Otomatis tercatat setiap ada calon tamu menekan tombol Pesan via
-                    WhatsApp di website.</p>
-                </div>
-                <div class="row-actions">
-                  <select id="leadFilter" class="compact-select">
-                    <option value="all">Semua Status</option>
-                    <option value="baru">Baru</option>
-                    <option value="dihubungi">Dihubungi</option>
-                    <option value="deal">Deal / DP</option>
-                    <option value="batal">Batal</option>
-                  </select>
-                  <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">Unduh CSV</button>
-                </div>
-              </div>
-              <div id="leadsContainer"></div>
             </div>
           </section>
 
@@ -537,23 +511,11 @@
                       accept="image/jpeg,image/png,image/webp" data-upload-target="imgHero" hidden /></label>
                 </div>
               </div>
-              <div class="field">
-                <label for="imgBook">Foto Pendamping Form Pemesanan</label>
-                <div class="upload-row">
-                  <input type="text" id="imgBook" />
-                  <label class="btn btn-outline btn-sm upload-btn">Unggah<input type="file"
-                      accept="image/jpeg,image/png,image/webp" data-upload-target="imgBook" hidden /></label>
-                </div>
-              </div>
             </div>
 
             <div class="card">
-              <h3>Media Sosial &amp; Pilihan Keperluan Form</h3>
+              <h3>Media Sosial</h3>
               <div class="grid-3" id="socialInputs"></div>
-              <div class="field" style="margin-top:14px">
-                <label for="gPurposes">Pilihan Dropdown "Keperluan" (pisahkan dengan koma)</label>
-                <input type="text" id="gPurposes" placeholder="Keluarga, Gathering Kantor, Acara Sekolah" />
-              </div>
             </div>
           </section>
 

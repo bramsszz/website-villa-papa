@@ -255,7 +255,7 @@
     items: [
       {
         q: "Bagaimana cara memesan dan mengamankan tanggal menginap?",
-        a: "Silakan isi formulir cek ketersediaan atau klik tombol WhatsApp. Admin kami akan mengonfirmasi ketersediaan tanggal dan rincian harga, lalu jadwal dikunci setelah pembayaran tanda jadi (DP) terkonfirmasi.",
+        a: "Silakan klik tombol Cek Harga atau Pesan via WhatsApp pada unit villa yang Anda inginkan. Admin kami akan mengonfirmasi ketersediaan tanggal dan rincian harga, lalu jadwal dikunci setelah pembayaran tanda jadi (DP) terkonfirmasi.",
       },
       {
         q: "Jam berapa waktu Check-in dan Check-out?",
@@ -290,7 +290,6 @@
       { id: "villa", visible: true },
       { id: "keunggulan", visible: true },
       { id: "ulasan", visible: true },
-      { id: "pesan", visible: true },
       { id: "faq", visible: true },
       { id: "lokasi", visible: true },
     ],

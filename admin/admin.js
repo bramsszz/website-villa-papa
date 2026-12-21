@@ -23,7 +23,6 @@
     villa: "Katalog 4 Unit Villa Privat",
     keunggulan: "Keunggulan (Kenapa Villa Talenta?)",
     ulasan: "Ulasan Tamu (Testimonials)",
-    pesan: "Formulir Pemesanan WhatsApp",
     faq: "FAQ & Informasi Menginap",
     lokasi: "Kartu 4 Titik Lokasi & Maps",
   };
@@ -38,9 +37,9 @@
   ];
 
   const TAB_META = {
-    overview: ["Beranda & Pesanan WA", "Pantau statistik minat pengunjung dan rekap calon tamu yang mengisi formulir WhatsApp."],
+    overview: ["Beranda & Statistik WA", "Pantau statistik minat klik tombol WhatsApp pengunjung pada masing-masing unit villa."],
     appearance: ["Tema & Gaya Tombol", "Sesuaikan palet warna, tipografi, dan efek tombol (Statis vs Liquid Glass)."],
-    layout: ["Tata Letak & Urutan", "Atur perataan hero, kolom katalog, serta urutan dan visibilitas 7 section."],
+    layout: ["Tata Letak & Urutan", "Atur perataan hero, kolom katalog, serta urutan dan visibilitas 6 section."],
     content: ["Teks Halaman & Promo", "Edit banner promo atas, teks Hero, 4 poin keunggulan, ulasan tamu, dan FAQ."],
     villas: ["Data 4 Unit Villa", "Ubah nama, kawasan, kapasitas, foto galeri, fasilitas, dan wisata terdekat tiap unit."],
     general: ["Kontak, Foto & Maps", "Nomor WhatsApp admin, jam check-in/out, 4 link Google Maps, dan foto halaman."],
@@ -348,12 +347,14 @@
     const newCount = items.filter((x) => x.status === "baru").length;
 
     $("#kpiClicks").textContent = totalClicks;
-    $("#kpiLeads").textContent = items.length;
-    $("#kpiNewLeads").textContent = newCount;
+    if ($("#kpiLeads")) $("#kpiLeads").textContent = items.length;
+    if ($("#kpiNewLeads")) $("#kpiNewLeads").textContent = newCount;
 
     const pill = $("#newLeadsBadge");
-    pill.textContent = newCount;
-    pill.hidden = newCount === 0;
+    if (pill) {
+      pill.textContent = newCount;
+      pill.hidden = true;
+    }
 
     // Cari villa paling diminati
     const vScores = (cfg ? cfg.villas : []).map((v) => ({ name: v.name, id: v.id, n: Number(c[v.id]) || 0 }));
@@ -385,13 +386,15 @@
   }
 
   function renderLeadsList() {
-    const filter = $("#leadFilter").value;
+    const box = $("#leadsContainer");
+    if (!box) return;
+    const filterEl = $("#leadFilter");
+    const filter = filterEl ? filterEl.value : "all";
     const all = leadsData.items || [];
     const list = filter === "all" ? all : all.filter((x) => x.status === filter);
-    const box = $("#leadsContainer");
 
     if (!list.length) {
-      box.innerHTML = `<div class="empty-state">Belum ada data calon tamu${filter !== "all" ? " pada filter status ini" : " yang mengisi formulir WhatsApp"}.</div>`;
+      box.innerHTML = `<div class="empty-state">Belum ada data calon tamu.</div>`;
       return;
     }
 
@@ -426,7 +429,7 @@
     }).join("") + `</div>`;
   }
 
-  $("#leadFilter").addEventListener("change", renderLeadsList);
+  if ($("#leadFilter")) $("#leadFilter").addEventListener("change", renderLeadsList);
   $("#refreshStatsBtn").addEventListener("click", loadStats);
   $("#resetClicksBtn").addEventListener("click", async () => {
     if (!confirm("Reset seluruh angka penghitung klik WA ke 0?")) return;
@@ -438,7 +441,7 @@
     } catch (ex) { toast(friendlyErr(ex), "err"); }
   });
 
-  $("#leadsContainer").addEventListener("change", async (e) => {
+  if ($("#leadsContainer")) $("#leadsContainer").addEventListener("change", async (e) => {
     const sel = e.target.closest("[data-lead-status]");
     if (!sel) return;
     try {
@@ -452,7 +455,7 @@
     } catch (ex) { toast(friendlyErr(ex), "err"); }
   });
 
-  $("#leadsContainer").addEventListener("click", async (e) => {
+  if ($("#leadsContainer")) $("#leadsContainer").addEventListener("click", async (e) => {
     const saveBtn = e.target.closest("[data-save-note]");
     if (saveBtn) {
       const id = saveBtn.dataset.saveNote;
@@ -482,7 +485,7 @@
     }
   });
 
-  $("#exportCsvBtn").addEventListener("click", () => {
+  if ($("#exportCsvBtn")) $("#exportCsvBtn").addEventListener("click", () => {
     const items = leadsData.items || [];
     if (!items.length) return toast("Belum ada data untuk diekspor", "err");
     const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -944,8 +947,8 @@
     $("#m3").value = cfg.maps.villa3 || "";
     $("#m4").value = cfg.maps.villa4 || "";
     $("#imgHero").value = cfg.hero.image;
-    $("#imgBook").value = cfg.bookingImage;
-    $("#gPurposes").value = (cfg.purposes || []).join(", ");
+    if ($("#imgBook")) $("#imgBook").value = cfg.bookingImage || "";
+    if ($("#gPurposes")) $("#gPurposes").value = (cfg.purposes || []).join(", ");
 
     $("#socialInputs").innerHTML = cfg.social.map((s, i) => `
       <div class="field">
@@ -968,9 +971,11 @@
     cfg.maps.villa3 = $("#m3").value;
     cfg.maps.villa4 = $("#m4").value;
     cfg.hero.image = $("#imgHero").value;
-    cfg.bookingImage = $("#imgBook").value;
-    const purp = $("#gPurposes").value.split(",").map((x) => x.trim()).filter(Boolean);
-    if (purp.length) cfg.purposes = purp;
+    if ($("#imgBook")) cfg.bookingImage = $("#imgBook").value;
+    if ($("#gPurposes")) {
+      const purp = $("#gPurposes").value.split(",").map((x) => x.trim()).filter(Boolean);
+      if (purp.length) cfg.purposes = purp;
+    }
   }
 
   $('[data-pane="general"]').addEventListener("input", (e) => {
