@@ -1,4 +1,4 @@
-# Villa Talenta — Landing Page & Dashboard Admin
+﻿# Villa Talenta — Landing Page & Dashboard Admin
 
 Website akomodasi **Villa Talenta** (Kota Wisata Batu, Jawa Timur) dengan **4 unit villa privat berdiri sendiri**, dilengkapi **Dashboard Admin** aman tanpa ketergantungan paket eksternal (*zero external npm dependencies*).
 
@@ -22,6 +22,18 @@ Saat pertama kali `node server.js` dijalankan (ketika `data/admin.json` belum ad
    ```powershell
    $env:ADMIN_USER="admin"; $env:ADMIN_PASSWORD="PasswordKuat123"; node server.js
    ```
+
+---
+
+## Deploy Produksi (Homelab / VPS)
+
+Panduan lengkap, aman, dan siap pakai ada di **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** (Docker + Cloudflare Tunnel / Caddy). Ringkasan keamanan di **[docs/SECURITY.md](docs/SECURITY.md)**. Uji sebelum go-live:
+
+```bash
+cp .env.example .env && chmod 600 .env
+docker compose --profile tunnel up -d --build
+node scripts/security-smoke.js http://127.0.0.1:3000
+```
 
 ---
 

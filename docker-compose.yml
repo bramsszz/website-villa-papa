@@ -1,0 +1,100 @@
+# =============================================================================
+# Villa Talenta â€” Docker Compose (Homelab / VPS)
+#
+#   cp .env.example .env   # lalu isi nilainya
+#   docker compose up -d --build                       # hanya aplikasi
+#   docker compose --profile tunnel up -d --build      # + Cloudflare Tunnel (DISARANKAN)
+#   docker compose --profile caddy  up -d --build      # + Caddy (HTTPS otomatis, buka port 80/443)
+#
+# Pilih SALAH SATU profil (tunnel ATAU caddy). Lihat docs/DEPLOYMENT.md.
+# =============================================================================
+name: villa-talenta
+
+services:
+  app:
+    build: .
+    image: villa-talenta:latest
+    container_name: villa-talenta
+    restart: unless-stopped
+    # Hanya variabel yang dibutuhkan aplikasi (TUNNEL_TOKEN dll. TIDAK ikut masuk ke container ini)
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      COOKIE_SECURE: ${COOKIE_SECURE:-1}
+      MAX_UPLOAD_FILES: ${MAX_UPLOAD_FILES:-300}
+    # Hanya bisa diakses dari mesin host sendiri (loopback). Dunia luar lewat Tunnel/Caddy.
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - villa_data:/app/data
+      - villa_uploads:/app/assets/uploads
+    # --- Hardening container ---
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+    networks: [web]
+
+  # ---- Opsi A (DISARANKAN): Cloudflare Tunnel â€” tanpa port-forward, IP rumah tersembunyi ----
+  cloudflared:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    container_name: villa-talenta-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      app: { condition: service_healthy }
+    networks: [web]
+
+  # ---- Opsi B: Caddy langsung ke internet (butuh port-forward 80 & 443) ----
+  caddy:
+    profiles: [caddy]
+    image: caddy:2-alpine
+    container_name: villa-talenta-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+      ADMIN_ALLOW_IPS: ${ADMIN_ALLOW_IPS:-0.0.0.0/0 ::/0}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      app: { condition: service_healthy }
+    networks: [web]
+
+volumes:
+  villa_data:
+  villa_uploads:
+  caddy_data:
+  caddy_config:
+
+networks:
+  web:
+    driver: bridge

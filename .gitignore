@@ -1,4 +1,13 @@
+.env
+.env.*
+!.env.example
 data/
 assets/uploads/
 node_modules/
 .wrangler/
+*.bak
+*.log
+*.pem
+*.key
+.DS_Store
+Thumbs.db

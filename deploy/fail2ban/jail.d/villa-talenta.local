@@ -1,0 +1,10 @@
+# Salin ke /etc/fail2ban/jail.d/ dan filter ke /etc/fail2ban/filter.d/
+[villa-talenta]
+enabled  = true
+port     = http,https
+filter   = villa-talenta
+# Log container Docker (json-file). Untuk systemd ganti dengan: backend = systemd
+logpath  = /var/lib/docker/containers/*/*-json.log
+maxretry = 5
+findtime = 10m
+bantime  = 1h

@@ -22,9 +22,17 @@ const ADMIN_FILE = path.join(DATA_DIR, 'admin.json');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
 const IS_PROD = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.env.HOST || ((IS_PROD || process.env.PORT) ? '0.0.0.0' : '127.0.0.1');
-const TRUST_PROXY = process.env.TRUST_PROXY === '1' || IS_PROD;
-const SECURE_COOKIE = process.env.COOKIE_SECURE === '1';
+// Aman secara default: hanya mendengarkan loopback. Di Docker set HOST=0.0.0.0 (jaringan internal container).
+const HOST = process.env.HOST || '127.0.0.1';
+// Jumlah reverse-proxy tepercaya di depan aplikasi (0 = langsung ke internet / tanpa proxy).
+// Contoh: Cloudflare Tunnel atau Caddy saja = 1. Cloudflare -> Caddy -> app = 2.
+const PROXY_HOPS = Math.max(0, parseInt(process.env.TRUST_PROXY_HOPS || (process.env.TRUST_PROXY === '1' ? '1' : '0'), 10) || 0);
+const TRUST_PROXY = PROXY_HOPS > 0;
+const SECURE_COOKIE = process.env.COOKIE_SECURE === '1' || IS_PROD;
+// Daftar domain yang diizinkan (anti Host-header attack). Contoh: villatalenta.co.id,www.villatalenta.co.id
+const ALLOWED_HOSTS = new Set(String(process.env.ALLOWED_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean));
+const MAX_UPLOAD_FILES = Number(process.env.MAX_UPLOAD_FILES) || 300;
+const MIN_PASSWORD_LEN = 12;
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UP_DIR, { recursive: true });
@@ -199,7 +207,11 @@ function initAdmin() {
   if (fs.existsSync(ADMIN_FILE)) { admin = JSON.parse(fs.readFileSync(ADMIN_FILE, 'utf8')); return; }
   const user = process.env.ADMIN_USER || 'admin';
   let pw = process.env.ADMIN_PASSWORD; let generated = false;
-  if (!pw) { pw = crypto.randomBytes(12).toString('base64url'); generated = true; }
+  if (pw && pw.length < MIN_PASSWORD_LEN) {
+    console.warn(`[SECURITY] ADMIN_PASSWORD terlalu pendek (minimal ${MIN_PASSWORD_LEN} karakter) — diabaikan, password acak dibuat.`);
+    pw = '';
+  }
+  if (!pw) { pw = crypto.randomBytes(18).toString('base64url'); generated = true; }
   const salt = crypto.randomBytes(16);
   admin = { user, salt: salt.toString('hex'), hash: hashPw(pw, salt).toString('hex') };
   atomicWrite(ADMIN_FILE, JSON.stringify(admin), 0o600);
@@ -233,7 +245,7 @@ function parseCookies(req) {
   return out;
 }
 function getSession(req) {
-  const id = parseCookies(req).vt_sid;
+  const id = parseCookies(req)[sidName(req)];
   if (!id || !/^[a-f0-9]{64}$/.test(id)) return null;
   const s = sessions.get(id); if (!s) return null;
   const now = Date.now();
@@ -246,12 +258,26 @@ setInterval(() => {
   for (const [ip, f] of fails) if (f.until < now && now - f.t > 3600e3) fails.delete(ip);
   for (const [ip, r] of rate) if (now - r.t > 60e3) rate.delete(ip);
   for (const [ip, r] of leadRate) if (now - r.t > 60e3) leadRate.delete(ip);
+  for (const [ip, r] of loginRate) if (now - r.t > 60e3) loginRate.delete(ip);
 }, 60e3).unref();
 
 /* ---------------------------- RATE LIMITING ------------------------------ */
-const fails = new Map(); const rate = new Map(); const leadRate = new Map();
-const clientIp = (req) => (TRUST_PROXY && req.headers['x-forwarded-for'])
-  ? String(req.headers['x-forwarded-for']).split(',')[0].trim() : req.socket.remoteAddress;
+const fails = new Map(); const rate = new Map(); const leadRate = new Map(); const loginRate = new Map();
+let globalFail = { n: 0, t: 0 };
+// IP klien dihitung dari KANAN daftar X-Forwarded-For sesuai jumlah proxy tepercaya,
+// sehingga entri palsu yang disisipkan penyerang di sisi kiri diabaikan.
+const clientIp = (req) => {
+  if (TRUST_PROXY && req.headers['x-forwarded-for']) {
+    const parts = String(req.headers['x-forwarded-for']).split(',').map((p) => p.trim()).filter(Boolean);
+    const ip = parts[Math.max(0, parts.length - PROXY_HOPS)];
+    if (ip && /^[0-9a-fA-F:.]{3,45}$/.test(ip)) return ip;
+  }
+  return req.socket.remoteAddress || 'unknown';
+};
+function audit(event, req, extra) {
+  // Format satu baris agar mudah dibaca fail2ban / CrowdSec / journalctl
+  console.log(`[SECURITY] ${new Date().toISOString()} event=${event} ip=${clientIp(req)}${extra ? ' ' + extra : ''}`);
+}
 function lockedFor(ip) { const f = fails.get(ip); return f && f.until > Date.now() ? Math.ceil((f.until - Date.now()) / 1000) : 0; }
 function recordFail(ip) {
   const f = fails.get(ip) || { n: 0, until: 0, t: 0 };
@@ -274,7 +300,9 @@ function secHeaders(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  res.setHeader('X-DNS-Prefetch-Control', 'off');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
   if (isSecure(req)) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
@@ -301,7 +329,7 @@ async function readJson(req, limit) {
 const sameOrigin = (req) => {
   try {
     const oHost = new URL(req.headers.origin).host;
-    const fHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+    const fHost = TRUST_PROXY ? String(req.headers['x-forwarded-host'] || '').split(',')[0].trim() : '';
     return oHost === req.headers.host || (Boolean(fHost) && oHost === fHost);
   } catch { return false; }
 };
@@ -311,12 +339,14 @@ function requireAuth(req, res) {
   if (req.method !== 'GET') {
     const t = String(req.headers['x-csrf-token'] || '');
     const ok = t.length === s.csrf.length && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(s.csrf));
-    if (!sameOrigin(req) || !ok) { send(res, 403, { error: 'Permintaan ditolak (CSRF/Origin tidak cocok).' }); return null; }
+    if (!sameOrigin(req) || !ok) { audit('csrf_rejected', req, `path=${req.url}`); send(res, 403, { error: 'Permintaan ditolak (CSRF/Origin tidak cocok).' }); return null; }
   }
   return s;
 }
+// Di HTTPS memakai prefix __Host- (wajib Secure, Path=/, tanpa Domain) sehingga cookie tidak bisa ditimpa subdomain.
+const sidName = (req) => (isSecure(req) ? '__Host-vt_sid' : 'vt_sid');
 const cookie = (req, id, maxAge) =>
-  `vt_sid=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}` + (isSecure(req) ? '; Secure' : '');
+  `${sidName(req)}=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}` + (isSecure(req) ? '; Secure' : '');
 
 /* ------------------------------ MEDIA HELPER ----------------------------- */
 function collectUsedImages(cfg) {
@@ -390,18 +420,33 @@ async function handleApi(req, res, pathname) {
 
   if (pathname === '/api/login' && req.method === 'POST') {
     if (!sameOrigin(req)) return send(res, 403, { error: 'Origin tidak valid' });
+    // Batas khusus login (melindungi CPU dari hashing scrypt berulang) + kunci per-IP
+    if (overBucket(loginRate, ip, 8)) return send(res, 429, { error: 'Terlalu banyak percobaan login. Tunggu sebentar.' });
+    // Batas global lintas-IP: menahan serangan terdistribusi / IP palsu. >150 kegagalan dalam 10 menit
+    // = semua login ditahan sampai jendela waktu habis (password kuat 12+ karakter tidak bisa ditebak dalam batas ini).
+    if (Date.now() - globalFail.t <= 10 * 60e3 && globalFail.n > 150) {
+      audit('login_global_throttle', req);
+      return send(res, 429, { error: 'Login sementara dibatasi karena aktivitas mencurigakan. Coba lagi beberapa menit lagi.' });
+    }
     const wait = lockedFor(ip);
-    if (wait) return send(res, 429, { error: `Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil(wait / 60)} menit.` });
+    if (wait) { audit('login_locked', req); return send(res, 429, { error: `Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil(wait / 60)} menit.` }); }
     const b = await readJson(req, 4096);
     const ok = checkCreds(String(b.username || '').slice(0, 100), String(b.password || ''));
     if (!ok) {
       recordFail(ip);
-      await new Promise((r) => setTimeout(r, 600 + Math.random() * 400));
+      // Perlambat global bila ada serangan terdistribusi (banyak IP berbeda)
+      const now = Date.now();
+      globalFail = (now - globalFail.t > 10 * 60e3) ? { n: 1, t: now } : { n: globalFail.n + 1, t: globalFail.t };
+      const extra = globalFail.n > 30 ? 2500 : 0;
+      audit('login_failed', req, `user=${JSON.stringify(cleanStr(b.username, 40))}`);
+      await new Promise((r) => setTimeout(r, 600 + Math.random() * 400 + extra));
       return send(res, 401, { error: 'Username atau password salah' });
     }
     fails.delete(ip);
+    audit('login_ok', req);
     const id = crypto.randomBytes(32).toString('hex');
     const s = { csrf: crypto.randomBytes(24).toString('hex'), created: Date.now(), last: Date.now() };
+    if (sessions.size >= 20) sessions.delete(sessions.keys().next().value); // batasi jumlah sesi aktif
     sessions.set(id, s);
     return send(res, 200, { ok: true, csrf: s.csrf, user: admin.user }, { 'Set-Cookie': cookie(req, id, ABS_MS / 1000) });
   }
@@ -507,6 +552,7 @@ async function handleApi(req, res, pathname) {
     }
     const cfg = sanitizeConfig(rawCfg);
     writeSite(cfg);
+    audit('backup_restored', req);
     return send(res, 200, { ok: true, config: cfg });
   }
 
@@ -516,8 +562,12 @@ async function handleApi(req, res, pathname) {
     const b = await readJson(req, 4096);
     if (!checkCreds(admin.user, String(b.current || ''))) return send(res, 400, { error: 'Password saat ini salah' });
     const n = String(b.next || '');
-    if (n.length < 10 || n.length > 128 || !/[a-z]/i.test(n) || !/\d/.test(n)) return send(res, 400, { error: 'Password baru minimal 10 karakter dan mengandung huruf serta angka' });
+    if (n.length < MIN_PASSWORD_LEN || n.length > 128 || !/[a-z]/.test(n) || !/[A-Z]/.test(n) || !/\d/.test(n)) {
+      return send(res, 400, { error: `Password baru minimal ${MIN_PASSWORD_LEN} karakter dan mengandung huruf besar, huruf kecil, serta angka` });
+    }
+    if (n.toLowerCase().includes(String(admin.user).toLowerCase())) return send(res, 400, { error: 'Password tidak boleh mengandung username' });
     setPassword(n);
+    audit('password_changed', req);
     for (const [id] of sessions) if (id !== s.id) sessions.delete(id);
     return send(res, 200, { ok: true });
   }
@@ -530,6 +580,7 @@ async function handleApi(req, res, pathname) {
     if (!spec) return send(res, 415, { error: 'Hanya JPG, PNG, atau WebP' });
     const buf = await readBody(req, 5 * 1024 * 1024);
     if (!buf.length || !spec.ok(buf)) return send(res, 400, { error: 'Isi file bukan gambar yang valid' });
+    if (fs.readdirSync(UP_DIR).length >= MAX_UPLOAD_FILES) return send(res, 507, { error: 'Penyimpanan foto penuh. Hapus foto yang tidak terpakai di Manajer Foto.' });
     const name = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${spec.ext}`;
     fs.writeFileSync(path.join(UP_DIR, name), buf, { mode: 0o644 });
     return send(res, 200, { ok: true, url: 'assets/uploads/' + name });
@@ -578,6 +629,11 @@ initAdmin();
 const server = http.createServer(async (req, res) => {
   secHeaders(req, res);
   const pathname = (req.url || '/').split('?')[0];
+  if (ALLOWED_HOSTS.size && pathname !== '/healthz') {
+    const host = String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
+    if (!ALLOWED_HOSTS.has(host)) { res.writeHead(421, { 'Content-Type': 'text/plain' }); return res.end('Misdirected Request'); }
+  }
+  if (!/^[\x20-\x7E]*$/.test(req.url || '')) { res.writeHead(400); return res.end(); }
   try {
     if (pathname.startsWith('/api/')) await handleApi(req, res, pathname);
     else serveStatic(req, res, pathname);
@@ -587,7 +643,22 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) send(res, status, { error: status === 500 ? 'Kesalahan server' : e.message });
   }
 });
+// Perlindungan Slowloris / koneksi menggantung
 server.headersTimeout = 15e3; server.requestTimeout = 30e3;
+server.keepAliveTimeout = 5e3; server.maxHeadersCount = 60; server.maxRequestsPerSocket = 200;
 server.listen(PORT, HOST, () => {
   console.log(`Villa Talenta berjalan di http://${HOST}:${PORT}  (admin: /admin)`);
+  console.log(`[CONFIG] proxy_hops=${PROXY_HOPS} secure_cookie=${SECURE_COOKIE} allowed_hosts=${ALLOWED_HOSTS.size ? [...ALLOWED_HOSTS].join(',') : '(semua)'}`);
+  if (IS_PROD && !ALLOWED_HOSTS.size) console.warn('[SECURITY] ALLOWED_HOSTS belum diatur — disarankan diisi dengan domain Anda.');
 });
+
+// Jangan crash diam-diam; catat lalu biarkan supervisor (Docker/systemd) me-restart.
+process.on('unhandledRejection', (e) => { console.error('[FATAL] unhandledRejection', e); });
+process.on('uncaughtException', (e) => { console.error('[FATAL] uncaughtException', e); process.exit(1); });
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, () => {
+    console.log(`[INFO] ${sig} diterima, menutup server...`);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 8e3).unref();
+  });
+}

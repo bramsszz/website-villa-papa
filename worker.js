@@ -194,8 +194,14 @@ async function getAdminAccount(kv, env) {
   let acc = await kv.get("auth:admin", "json");
   if (acc && acc.user && acc.salt && acc.hash) return acc;
   const user = cleanStr(env.ADMIN_USER || "admin", 64) || "admin";
-  const initialPw = String(env.ADMIN_PASSWORD || "VillaTalenta2026");
+  const initialPw = String(env.ADMIN_PASSWORD || "");
   const salt = randHex(16);
+  // Aman secara default: TIDAK ADA password bawaan. Tanpa secret ADMIN_PASSWORD (min. 12 karakter)
+  // akun tidak dibuat dan login selalu ditolak. Atur dengan: npx wrangler secret put ADMIN_PASSWORD
+  if (initialPw.length < 12) {
+    console.error("[SECURITY] ADMIN_PASSWORD belum diatur / terlalu pendek (min. 12). Login admin dinonaktifkan.");
+    return { user, salt, hash: randHex(32), unconfigured: true };
+  }
   const hash = await pbkdf2Hex(initialPw, salt);
   acc = { user, salt, hash };
   await kv.put("auth:admin", JSON.stringify(acc));
@@ -584,8 +590,8 @@ async function handleApi(req, url, pathname, kv, env, isHttps) {
       return jsonRes(400, { error: "Password saat ini salah" }, isHttps);
     }
     const n = String(b.next || "");
-    if (n.length < 10 || n.length > 128 || !/[a-z]/i.test(n) || !/\d/.test(n)) {
-      return jsonRes(400, { error: "Password baru minimal 10 karakter dan mengandung huruf serta angka" }, isHttps);
+    if (n.length < 12 || n.length > 128 || !/[a-z]/.test(n) || !/[A-Z]/.test(n) || !/\d/.test(n)) {
+      return jsonRes(400, { error: "Password baru minimal 12 karakter dan mengandung huruf besar, huruf kecil, serta angka" }, isHttps);
     }
     const salt = randHex(16);
     const hash = await pbkdf2Hex(n, salt);

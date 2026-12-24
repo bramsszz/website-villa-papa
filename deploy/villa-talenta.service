@@ -1,0 +1,53 @@
+# =============================================================================
+# Villa Talenta — systemd unit (alternatif tanpa Docker, mis. Debian/Ubuntu/Proxmox LXC)
+#
+#   sudo useradd --system --no-create-home --shell /usr/sbin/nologin villa
+#   sudo mkdir -p /opt/villa-talenta && sudo cp -r server.js index.html package.json assets admin /opt/villa-talenta/
+#   sudo mkdir -p /opt/villa-talenta/data /opt/villa-talenta/assets/uploads
+#   sudo chown -R root:root /opt/villa-talenta
+#   sudo chown -R villa:villa /opt/villa-talenta/data /opt/villa-talenta/assets/uploads
+#   sudo install -m 600 -o root -g root .env /etc/villa-talenta.env
+#   sudo cp deploy/villa-talenta.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now villa-talenta
+# =============================================================================
+[Unit]
+Description=Villa Talenta website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=villa
+Group=villa
+WorkingDirectory=/opt/villa-talenta
+EnvironmentFile=/etc/villa-talenta.env
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=3000
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=3
+
+# --- Sandboxing ---
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/opt/villa-talenta/data /opt/villa-talenta/assets/uploads
+MemoryMax=256M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

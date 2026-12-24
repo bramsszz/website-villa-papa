@@ -1,0 +1,54 @@
+# =============================================================================
+# Villa Talenta — Caddy (HTTPS otomatis Let's Encrypt, HTTP/2 & HTTP/3)
+# Dipakai oleh docker-compose profil "caddy".
+# =============================================================================
+{
+	# Email notifikasi sertifikat (opsional): email admin@villatalenta.co.id
+	servers {
+		timeouts {
+			read_header 10s
+			read_body   30s
+			idle        2m
+		}
+	}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Batasi ukuran request (upload foto maksimal 5 MB di aplikasi)
+	request_body {
+		max_size 6MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+		-X-Powered-By
+	}
+
+	# Area pengelola. Ubah ADMIN_ALLOW_IPS di .env untuk mengunci ke LAN/VPN saja.
+	@admin_blocked {
+		path /admin /admin/* /api/admin/* /api/login /api/logout /api/session
+		not client_ip {$ADMIN_ALLOW_IPS}
+	}
+	respond @admin_blocked "Forbidden" 403
+
+	# Aplikasi mengisi header keamanan sendiri (CSP, dsb). Caddy meneruskan IP klien asli.
+	reverse_proxy app:3000 {
+		header_up X-Forwarded-For {remote_host}
+		header_up -X-Forwarded-Host
+		health_uri /healthz
+		health_interval 30s
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
+
+# Alihkan www ke domain utama
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
